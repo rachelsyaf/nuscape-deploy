@@ -1,24 +1,86 @@
 :root {
     --nuscape-primary: #14532d;
     --nuscape-secondary: #166534;
+    --nuscape-dark: #0f3d22;
     --nuscape-accent: #eab308;
 }
 
 .bg-nuscape {
-    background: linear-gradient(135deg, var(--nuscape-primary), var(--nuscape-secondary));
+    background: linear-gradient(135deg, var(--nuscape-primary), var(--nuscape-secondary)) !important;
 }
 
-.hero-section {
-    background: linear-gradient(rgba(20, 83, 45, 0.85), rgba(15, 23, 42, 0.85)),
-                url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+.text-nuscape {
+    color: var(--nuscape-primary) !important;
+}
+
+.btn-nuscape {
+    background-color: var(--nuscape-primary);
+    border-color: var(--nuscape-primary);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-nuscape:hover {
+    background-color: var(--nuscape-dark);
+    border-color: var(--nuscape-dark);
     color: #ffffff;
 }
 
-.card-destination {
+.btn-outline-nuscape {
+    border-color: var(--nuscape-primary);
+    color: var(--nuscape-primary);
+    font-weight: 600;
+}
+
+.btn-outline-nuscape:hover {
+    background-color: var(--nuscape-primary);
+    color: #ffffff;
+}
+
+/* Latar belakang Hero Section (mencakup variasi nama class) */
+.hero-section,
+.hero-nuscape,
+.hero-banner,
+.hero,
+.bg-hero {
+    background: linear-gradient(135deg, rgba(15, 61, 34, 0.94), rgba(22, 101, 52, 0.9)),
+                url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat !important;
+    color: #ffffff;
+}
+
+.hero-section .badge,
+.hero-nuscape .badge,
+.hero-banner .badge,
+.hero .badge {
+    background-color: rgba(255, 255, 255, 0.16) !important;
+    color: #fde047 !important;
+}
+
+.hero-section .btn-nuscape,
+.hero-nuscape .btn-nuscape,
+.hero-banner .btn-nuscape,
+.hero .btn-nuscape {
+    background-color: var(--nuscape-accent);
+    border-color: var(--nuscape-accent);
+    color: var(--nuscape-dark);
+}
+
+.hero-section .card .btn-nuscape,
+.hero-nuscape .card .btn-nuscape,
+.hero-banner .card .btn-nuscape,
+.hero .card .btn-nuscape {
+    background-color: var(--nuscape-primary);
+    border-color: var(--nuscape-primary);
+    color: #ffffff;
+}
+
+.card-destination,
+.card-hover {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.card-destination:hover {
+.card-destination:hover,
+.card-hover:hover {
     transform: translateY(-4px);
     box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.1) !important;
 }

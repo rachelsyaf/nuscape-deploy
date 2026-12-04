@@ -2,81 +2,86 @@
 
 @section('title', 'Dashboard User — NUSCAPE')
 
-@section('user_content')
+@section('content')
+@php
+    $userId = auth()->id();
+    $total = $totalReports ?? \App\Models\Report::where('user_id', $userId)->count();
+    $pending = $pendingReports ?? \App\Models\Report::where('user_id', $userId)->where('status', 'pending')->count();
+    $resolved = $resolvedReports ?? \App\Models\Report::where('user_id', $userId)->whereIn('status', ['resolved', 'approved', 'selesai'])->count();
+    $latestReports = $recentReports ?? $reports ?? \App\Models\Report::with('destination')->where('user_id', $userId)->latest()->take(5)->get();
+@endphp
+
+<div class="bg-white p-4 rounded-4 border shadow-sm mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h4 class="fw-bold mb-1">Selamat datang, {{ auth()->user()->name }}!</h4>
+            <p class="text-muted mb-0">Kelola profil dan pantau status laporan kondisi destinasi wisata Jember yang kamu kirim.</p>
+        </div>
+        <a href="{{ route('user.reports.create') }}" class="btn btn-success rounded-3">
+            <i class="bi bi-plus-circle me-1"></i> Buat Laporan Baru
+        </a>
+    </div>
+</div>
+
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <div class="bg-white p-3 rounded-4 border shadow-sm">
-            <small class="text-muted">Total Laporan Saya</small>
-            <h3 class="fw-bold mb-0 mt-1">{{ $totalReports }}</h3>
+    <div class="col-md-4">
+        <div class="bg-white p-4 rounded-4 border shadow-sm h-100">
+            <div class="small text-muted mb-1">Total Laporan</div>
+            <div class="fs-2 fw-bold text-dark">{{ $total }}</div>
         </div>
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="bg-white p-3 rounded-4 border shadow-sm">
-            <small class="text-muted">Menunggu Verifikasi</small>
-            <h3 class="fw-bold text-warning mb-0 mt-1">{{ $pendingReports }}</h3>
+    <div class="col-md-4">
+        <div class="bg-white p-4 rounded-4 border shadow-sm h-100">
+            <div class="small text-muted mb-1">Menunggu Tinjauan</div>
+            <div class="fs-2 fw-bold text-warning">{{ $pending }}</div>
         </div>
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="bg-white p-3 rounded-4 border shadow-sm">
-            <small class="text-muted">Sedang Diproses</small>
-            <h3 class="fw-bold text-info mb-0 mt-1">{{ $processedReports }}</h3>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="bg-white p-3 rounded-4 border shadow-sm">
-            <small class="text-muted">Laporan Diterima</small>
-            <h3 class="fw-bold text-success mb-0 mt-1">{{ $acceptedReports }}</h3>
+    <div class="col-md-4">
+        <div class="bg-white p-4 rounded-4 border shadow-sm h-100">
+            <div class="small text-muted mb-1">Ditindaklanjuti</div>
+            <div class="fs-2 fw-bold text-success">{{ $resolved }}</div>
         </div>
     </div>
 </div>
 
-<div class="row g-4">
-    <div class="col-lg-8">
-        <div class="bg-white p-4 rounded-4 border shadow-sm">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold mb-0">Laporan Terbaru Anda</h5>
-                <a href="{{ route('user.reports.index') }}" class="btn btn-sm btn-outline-nuscape">Lihat Semua</a>
-            </div>
-            @if($recentReports->isEmpty())
-                <p class="text-muted small mb-0">Anda belum pernah mengirimkan laporan koreksi informasi wisata.</p>
-            @else
-                <div class="table-responsive">
-                    <table class="table align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Destinasi</th>
-                                <th>Jenis Laporan</th>
-                                <th>Status</th>
-                                <th>Tanggal</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($recentReports as $report)
-                                <tr>
-                                    <td class="fw-semibold">{{ $report->destination->name }}</td>
-                                    <td>{{ $report->report_type }}</td>
-                                    <td><span class="badge {{ $report->status_badge_class }}">{{ $report->status }}</span></td>
-                                    <td class="small text-muted">{{ $report->created_at->format('d M Y') }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
-        </div>
+<div class="bg-white p-4 rounded-4 border shadow-sm">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Laporan Terbaru Saya</h5>
+        <a href="{{ route('user.reports.index') }}" class="text-success text-decoration-none small fw-semibold">Lihat Semua</a>
     </div>
-    <div class="col-lg-4">
-        <div class="bg-white p-4 rounded-4 border shadow-sm">
-            <h5 class="fw-bold mb-3">Aksi Cepat</h5>
-            <div class="d-grid gap-2">
-                <a href="{{ route('destinations.index') }}" class="btn btn-nuscape">
-                    <i class="bi bi-compass me-1"></i> Jelajahi Katalog Wisata
-                </a>
-                <a href="{{ route('user.reports.create') }}" class="btn btn-outline-nuscape">
-                    <i class="bi bi-flag me-1"></i> Kirim Laporan Koreksi
-                </a>
-            </div>
+
+    @if($latestReports->isEmpty())
+        <div class="text-center py-4 text-muted">
+            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+            Belum ada laporan wisata yang kamu kirim.
         </div>
-    </div>
+    @else
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Destinasi</th>
+                        <th>Keterangan</th>
+                        <th>Status</th>
+                        <th>Tanggal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($latestReports as $report)
+                        <tr>
+                            <td class="fw-semibold">{{ $report->destination->name ?? '-' }}</td>
+                            <td>{{ $report->title ?? $report->subject ?? \Illuminate\Support\Str::limit($report->description ?? $report->message ?? '-', 50) }}</td>
+                            <td>
+                                <span class="badge {{ ($report->status ?? 'pending') === 'pending' ? 'bg-warning text-dark' : 'bg-success' }}">
+                                    {{ ucfirst($report->status ?? 'pending') }}
+                                </span>
+                            </td>
+                            <td class="small text-muted">{{ $report->created_at?->format('d M Y') }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
 </div>
 @endsection

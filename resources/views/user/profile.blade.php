@@ -2,7 +2,7 @@
 
 @section('title', 'Profil Saya — NUSCAPE')
 
-@section('user_content')
+@section('content')
 <div class="row justify-content-center">
     <div class="col-lg-7">
         <div class="bg-white p-4 rounded-4 border shadow-sm">

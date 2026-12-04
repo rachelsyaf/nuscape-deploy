@@ -2,7 +2,7 @@
 
 @section('title', 'Riwayat Laporan Saya — NUSCAPE')
 
-@section('user_content')
+@section('content')
 <div class="bg-white p-4 rounded-4 border shadow-sm">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h5 class="fw-bold mb-0">Riwayat Laporan Koreksi Saya</h5>
