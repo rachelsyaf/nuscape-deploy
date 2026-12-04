@@ -1,0 +1,36 @@
+:root {
+    --nuscape-primary: #14532d;
+    --nuscape-secondary: #166534;
+    --nuscape-accent: #eab308;
+}
+
+.bg-nuscape {
+    background: linear-gradient(135deg, var(--nuscape-primary), var(--nuscape-secondary));
+}
+
+.hero-section {
+    background: linear-gradient(rgba(20, 83, 45, 0.85), rgba(15, 23, 42, 0.85)),
+                url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+    color: #ffffff;
+}
+
+.card-destination {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-destination:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.1) !important;
+}
+
+.card-destination img {
+    height: 210px;
+    object-fit: cover;
+}
+
+#map, #detail-map, #admin-map {
+    height: 380px;
+    width: 100%;
+    border-radius: 0.75rem;
+    z-index: 1;
+}
