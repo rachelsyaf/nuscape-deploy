@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Admin Panel — NUSCAPE')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}?v=1">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo.png') }}?v=1">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,20 +14,63 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
-    <link href="{{ asset('css/nuscape.css') }}" rel="stylesheet">
+    @include('layouts.styles')
+    <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        .admin-shell {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        .admin-main {
+            flex: 1 1 auto;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        @media (max-width: 991.98px) {
+            .admin-sidebar.offcanvas-lg {
+                position: fixed !important;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: 270px !important;
+                max-width: 82vw;
+                height: 100dvh;
+                overflow-y: auto;
+                z-index: 1045;
+            }
+        }
+        @media (min-width: 992px) {
+            .admin-sidebar.offcanvas-lg {
+                min-height: 100vh;
+            }
+        }
+    </style>
     @stack('styles')
 </head>
 <body class="bg-nuscape-canvas">
-    <div class="d-flex min-vh-100">
+    <div class="d-flex min-vh-100 admin-shell">
         <!-- Sidebar Admin Forest Green & Rose Pink -->
-        <aside class="admin-sidebar text-white p-3 d-flex flex-column flex-shrink-0">
-            <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none mb-4 px-2 pt-1">
-                <span class="brand-emblem"><i class="bi bi-compass"></i></span>
-                <div class="lh-1">
-                    <span class="brand-title d-block">NUSCAPE</span>
-                    <small class="brand-subtitle">ADMIN CONSOLE</small>
-                </div>
-            </a>
+        <aside class="admin-sidebar offcanvas-lg offcanvas-start text-white p-3 d-flex flex-column flex-shrink-0"
+               tabindex="-1" id="adminSidebar" aria-labelledby="adminSidebarLabel">
+            <div class="d-flex align-items-center justify-content-between mb-4 px-2 pt-1">
+                <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none">
+                    <span class="brand-emblem overflow-hidden p-0">
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo NUSCAPE" class="w-100 h-100 rounded-circle object-fit-cover">
+                    </span>
+                    <div class="lh-1">
+                        <span id="adminSidebarLabel" class="brand-title d-block">NUSCAPE</span>
+                        <small class="brand-subtitle">ADMIN CONSOLE</small>
+                    </div>
+                </a>
+                <button type="button" class="btn-close btn-close-white d-lg-none"
+                        data-bs-dismiss="offcanvas" data-bs-target="#adminSidebar" aria-label="Tutup Menu"></button>
+            </div>
 
             <ul class="nav nav-pills flex-column gap-1 mb-auto">
                 <li class="nav-item">
@@ -75,19 +120,30 @@
         </aside>
 
         <!-- Konten Utama Admin -->
-        <div class="flex-grow-1 d-flex flex-column min-w-0">
-            <header class="admin-topbar px-4 py-3 d-flex justify-content-between align-items-center">
-                <div>
-                    <span class="badge badge-pink-soft rounded-pill px-3 py-1">Panel Pengelola Pariwisata Jember</span>
+        <div class="d-flex flex-column admin-main">
+            <header class="admin-topbar px-3 px-md-4 py-3 d-flex justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <button class="btn btn-sm btn-outline-nuscape d-lg-none d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#adminSidebar"
+                            aria-controls="adminSidebar"
+                            aria-label="Buka Menu"
+                            style="width: 36px; height: 36px;">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <span class="fw-bold text-nuscape d-sm-none text-truncate" style="font-family: var(--font-serif);">NUSCAPE Admin</span>
+                    <span class="badge badge-pink-soft rounded-pill px-3 py-1 d-none d-sm-inline-block">Panel Pengelola Pariwisata Jember</span>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="small fw-semibold text-nuscape">{{ auth()->user()->name ?? 'Administrator' }}</span>
+
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <span class="small fw-semibold text-nuscape d-none d-md-inline">{{ auth()->user()->name ?? 'Administrator' }}</span>
                     <img src="{{ auth()->user()->avatar ?? 'https://ui-avatars.com/api/?background=fce7f3&color=e05279&bold=true&name=' . urlencode(auth()->user()->name ?? 'Admin') }}"
                          alt="Admin" class="rounded-circle" style="border: 2px solid #f9a8d4;" width="34" height="34">
                 </div>
             </header>
 
-            <div class="p-4 flex-grow-1">
+            <div class="p-3 p-md-4 flex-grow-1">
                 @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm">
                         {{ session('success') }}
@@ -108,6 +164,18 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.admin-main table').forEach(function (table) {
+                if (!table.closest('.table-responsive')) {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'table-responsive';
+                    table.parentNode.insertBefore(wrapper, table);
+                    wrapper.appendChild(table);
+                }
+            });
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>

@@ -5,10 +5,18 @@
 @section('content')
 @php
     $userId = auth()->id();
-    $total = $totalReports ?? \App\Models\Report::where('user_id', $userId)->count();
-    $pending = $pendingReports ?? \App\Models\Report::where('user_id', $userId)->where('status', 'pending')->count();
-    $resolved = $resolvedReports ?? \App\Models\Report::where('user_id', $userId)->whereIn('status', ['resolved', 'approved', 'selesai'])->count();
-    $latestReports = $recentReports ?? $reports ?? \App\Models\Report::with('destination')->where('user_id', $userId)->latest()->take(5)->get();
+    $total = \App\Models\Report::where('user_id', $userId)->count();
+    $pending = \App\Models\Report::where('user_id', $userId)
+        ->whereIn('status', ['Menunggu', 'pending'])
+        ->count();
+    $resolved = \App\Models\Report::where('user_id', $userId)
+        ->whereIn('status', ['Diproses', 'Diterima', 'Ditolak', 'resolved', 'approved', 'selesai'])
+        ->count();
+    $latestReports = \App\Models\Report::with('destination')
+        ->where('user_id', $userId)
+        ->latest()
+        ->take(5)
+        ->get();
 @endphp
 
 <div class="bg-white p-4 rounded-4 border shadow-sm mb-4">
@@ -68,12 +76,21 @@
                 </thead>
                 <tbody>
                     @foreach($latestReports as $report)
+                        @php
+                            $badgeClass = $report->status_badge_class ?? match($report->status) {
+                                'Menunggu' => 'bg-warning text-dark',
+                                'Diproses' => 'bg-info text-dark',
+                                'Diterima' => 'bg-success',
+                                'Ditolak'  => 'bg-danger',
+                                default    => 'bg-secondary',
+                            };
+                        @endphp
                         <tr>
                             <td class="fw-semibold">{{ $report->destination->name ?? '-' }}</td>
                             <td>{{ $report->title ?? $report->subject ?? \Illuminate\Support\Str::limit($report->description ?? $report->message ?? '-', 50) }}</td>
                             <td>
-                                <span class="badge {{ ($report->status ?? 'pending') === 'pending' ? 'bg-warning text-dark' : 'bg-success' }}">
-                                    {{ ucfirst($report->status ?? 'pending') }}
+                                <span class="badge {{ $badgeClass }}">
+                                    {{ $report->status ?? 'Menunggu' }}
                                 </span>
                             </td>
                             <td class="small text-muted">{{ $report->created_at?->format('d M Y') }}</td>

@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Destination;
 use App\Models\Facility;
@@ -12,6 +11,65 @@ use Illuminate\Support\Str;
 
 class DestinationController extends Controller
 {
+    public function publicIndex(Request $request)
+    {
+        $query = Destination::with('category');
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('address', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('category')) {
+            $categoryParam = $request->category;
+            $query->whereHas('category', function ($q) use ($categoryParam) {
+                if (is_numeric($categoryParam)) {
+                    $q->where('id', $categoryParam);
+                } else {
+                    $q->where('slug', $categoryParam);
+                }
+            });
+        }
+
+        if ($request->filled('price')) {
+            switch ($request->price) {
+                case 'free':
+                    $query->where(function ($q) {
+                        $q->where('ticket_price', 0)->orWhereNull('ticket_price');
+                    });
+                    break;
+                case 'under_15k':
+                    $query->where('ticket_price', '<', 15000);
+                    break;
+                case '15k_30k':
+                    $query->whereBetween('ticket_price', [15000, 30000]);
+                    break;
+                case 'above_30k':
+                    $query->where('ticket_price', '>', 30000);
+                    break;
+            }
+        }
+
+        $destinations = $query->latest()->paginate(9)->withQueryString();
+        $categories = Category::all();
+
+        return view('destinations.index', compact('destinations', 'categories'));
+    }
+
+    public function publicShow($slug)
+    {
+        $destination = Destination::with(['category', 'facilities', 'galleries'])
+            ->where('slug', $slug)
+            ->orWhere('id', $slug)
+            ->firstOrFail();
+
+        return view('destinations.show', compact('destination'));
+    }
+
     public function index(Request $request)
     {
         $query = Destination::with('category');

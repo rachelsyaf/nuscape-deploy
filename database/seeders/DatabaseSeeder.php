@@ -17,8 +17,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Akun Admin Khusus
-        $admin = User::updateOrCreate(
+        User::updateOrCreate(
             ['email' => 'nuscapeid@gmail.com'],
             [
                 'name' => 'Administrator NUSCAPE',
@@ -27,7 +26,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Akun User Contoh
         $sampleUser = User::updateOrCreate(
             ['email' => 'wisatawan@nuscape.id'],
             [
@@ -37,7 +35,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Kategori Wisata Jember
         $categories = [
             'Wisata Bahari & Pantai' => 'Pesona pesisir selatan Kabupaten Jember dengan panorama tebing karang, teluk, dan ombak Samudra Hindia.',
             'Wisata Alam & Pegunungan' => 'Kawasan dataran tinggi, perkebunan lereng Argopuro, air terjun alami, dan udara sejuk Kabupaten Jember.',
@@ -53,7 +50,6 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // 3. Fasilitas
         $facilityNames = [
             'Area Parkir Luas',
             'Toilet Umum',
@@ -70,11 +66,9 @@ class DatabaseSeeder extends Seeder
             $facilityModels[$fName] = Facility::create(['name' => $fName]);
         }
 
-        // Pastikan direktori storage tersedia
         Storage::disk('public')->makeDirectory('destinations');
         Storage::disk('public')->makeDirectory('galleries');
 
-        // 4. Data Destinasi Wisata Kabupaten Jember (8 Destinasi)
         $destinationsData = [
             [
                 'name' => 'Pantai Tanjung Papuma',
@@ -85,7 +79,6 @@ class DatabaseSeeder extends Seeder
                 'opening_hours' => '06.00 - 18.00 WIB',
                 'latitude' => -8.4316820,
                 'longitude' => 113.5539240,
-                'color' => ['#1B4332', '#2D6A4F'],
                 'facilities' => ['Area Parkir Luas', 'Toilet Umum', 'Mushola', 'Warung Kuliner & Kafe', 'Gazebo & Area Istirahat', 'Spot Foto Panorama'],
             ],
             [
@@ -97,7 +90,6 @@ class DatabaseSeeder extends Seeder
                 'opening_hours' => '24 Jam',
                 'latitude' => -8.4357210,
                 'longitude' => 113.5824510,
-                'color' => ['#1E6091', '#184E77'],
                 'facilities' => ['Area Parkir Luas', 'Toilet Umum', 'Mushola', 'Warung Kuliner & Kafe', 'Spot Foto Panorama'],
             ],
             [
@@ -109,7 +101,6 @@ class DatabaseSeeder extends Seeder
                 'opening_hours' => '07.00 - 21.00 WIB',
                 'latitude' => -8.0819440,
                 'longitude' => 113.6880560,
-                'color' => ['#2D6A4F', '#40916C'],
                 'facilities' => ['Area Parkir Luas', 'Toilet Umum', 'Mushola', 'Warung Kuliner & Kafe', 'Gazebo & Area Istirahat', 'Akses Ramah Keluarga'],
             ],
             [
@@ -121,7 +112,6 @@ class DatabaseSeeder extends Seeder
                 'opening_hours' => '07.00 - 16.00 WIB',
                 'latitude' => -8.0468120,
                 'longitude' => 113.6354180,
-                'color' => ['#1B4332', '#52B788'],
                 'facilities' => ['Area Parkir Luas', 'Toilet Umum', 'Mushola', 'Spot Foto Panorama'],
             ],
             [
@@ -133,7 +123,6 @@ class DatabaseSeeder extends Seeder
                 'opening_hours' => '07.00 - 16.30 WIB',
                 'latitude' => -8.1517220,
                 'longitude' => 113.6611110,
-                'color' => ['#386641', '#6A994E'],
                 'facilities' => ['Area Parkir Luas', 'Toilet Umum', 'Mushola', 'Warung Kuliner & Kafe', 'Gazebo & Area Istirahat', 'Pusat Informasi Wisata', 'Akses Ramah Keluarga'],
             ],
             [
@@ -145,7 +134,6 @@ class DatabaseSeeder extends Seeder
                 'opening_hours' => '08.00 - 16.00 WIB',
                 'latitude' => -8.2580560,
                 'longitude' => 113.6083330,
-                'color' => ['#582F0E', '#7F4F24'],
                 'facilities' => ['Area Parkir Luas', 'Toilet Umum', 'Mushola', 'Warung Kuliner & Kafe', 'Pusat Informasi Wisata', 'Akses Ramah Keluarga'],
             ],
             [
@@ -157,19 +145,12 @@ class DatabaseSeeder extends Seeder
                 'opening_hours' => '09.00 - 17.00 WIB',
                 'latitude' => -8.1726390,
                 'longitude' => 113.7048610,
-                'color' => ['#6B4423', '#9C6644'],
                 'facilities' => ['Area Parkir Luas', 'Toilet Umum', 'Pusat Informasi Wisata', 'Akses Ramah Keluarga'],
             ],
         ];
 
         foreach ($destinationsData as $index => $item) {
             $slug = Str::slug($item['name']);
-            $svgPath = "destinations/{$slug}.svg";
-            $galleryPath = "galleries/{$slug}-galeri-1.svg";
-
-            // Generate ilustrasi SVG berkualitas agar tampilan langsung rapi tanpa broken image
-            Storage::disk('public')->put($svgPath, $this->generateDestinationSvg($item['name'], $item['category'], $item['color'][0], $item['color'][1]));
-            Storage::disk('public')->put($galleryPath, $this->generateDestinationSvg('Panorama ' . $item['name'], 'Galeri Resmi NUSCAPE Jember', $item['color'][1], $item['color'][0]));
 
             $destination = Destination::create([
                 'category_id' => $categoryModels[$item['category']]->id,
@@ -181,7 +162,7 @@ class DatabaseSeeder extends Seeder
                 'opening_hours' => $item['opening_hours'],
                 'latitude' => $item['latitude'],
                 'longitude' => $item['longitude'],
-                'main_image' => $svgPath,
+                'main_image' => null,
             ]);
 
             $facilityIds = collect($item['facilities'])
@@ -191,7 +172,7 @@ class DatabaseSeeder extends Seeder
 
             Gallery::create([
                 'destination_id' => $destination->id,
-                'image' => $galleryPath,
+                'image' => 'default-wisata.jpg',
                 'caption' => 'Suasana kawasan ' . $item['name'] . ', Kabupaten Jember',
             ]);
 
@@ -207,27 +188,4 @@ class DatabaseSeeder extends Seeder
             }
         }
     }
-
-//     private function generateDestinationSvg(string $title, string $subtitle, string $c1, string $c2): string
-//     {
-//         $safeTitle = htmlspecialchars($title, ENT_XML1);
-//         $safeSubtitle = htmlspecialchars($subtitle, ENT_XML1);
-
-//         return <<<SVG
-// <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">
-//   <defs>
-//     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-//       <stop offset="0%" stop-color="{$c1}"/>
-//       <stop offset="100%" stop-color="{$c2}"/>
-//     </linearGradient>
-//   </defs>
-//   <rect width="1200" height="750" fill="url(#bg)"/>
-//   <circle cx="980" cy="170" r="140" fill="#FAF7F2" fill-opacity="0.08"/>
-//   <path d="M0 560 Q 300 430, 620 530 T 1200 470 L 1200 750 L 0 750 Z" fill="#FAF7F2" fill-opacity="0.12"/>
-//   <path d="M0 620 Q 400 520, 820 610 T 1200 560 L 1200 750 L 0 750 Z" fill="#000000" fill-opacity="0.18"/>
-//   <text x="80" y="615" font-family="Georgia, serif" font-size="46" font-weight="bold" fill="#FAF7F2">{$safeTitle}</text>
-//   <text x="80" y="665" font-family="Arial, sans-serif" font-size="24" fill="#E9ECEF" letter-spacing="1">{$safeSubtitle} • Kabupaten Jember</text>
-// </svg>
-// SVG;
-//     }
 }

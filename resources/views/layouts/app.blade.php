@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'NUSCAPE — Eksplorasi Wisata Kabupaten Jember')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}?v=1">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo.png') }}?v=1">
 
-    <!-- Google Fonts: Cormorant Garamond (Serif Elegan) & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -13,7 +14,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
-    <link href="{{ asset('css/nuscape.css') }}" rel="stylesheet">
+    @include('layouts.styles')
     @stack('styles')
 </head>
 <body class="d-flex flex-column min-vh-100 bg-nuscape-canvas">
@@ -22,8 +23,8 @@
     <nav class="navbar navbar-expand-lg navbar-dark {{ $isHome ? 'navbar-glass fixed-top' : 'bg-nuscape sticky-top shadow-sm' }}" id="mainNavbar">
         <div class="container py-1">
             <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="{{ route('home') }}">
-                <span class="brand-emblem">
-                    <i class="bi bi-compass"></i>
+                <span class="brand-emblem overflow-hidden p-0">
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo NUSCAPE" class="w-100 h-100 rounded-circle object-fit-cover">
                 </span>
                 <div class="lh-1">
                     <span class="brand-title d-block">NUSCAPE</span>
@@ -103,7 +104,9 @@
         <div class="container">
             <div class="pb-4 border-bottom border-white border-opacity-10">
                 <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="brand-emblem"><i class="bi bi-compass"></i></span>
+                    <span class="brand-emblem overflow-hidden p-0">
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo NUSCAPE" class="w-100 h-100 rounded-circle object-fit-cover">
+                    </span>
                     <span class="brand-title fs-5">NUSCAPE</span>
                 </div>
                 <p class="small text-white-50 mb-0">Kurasi destinasi wisata alam, pantai, edukasi, dan pesona budaya Kabupaten Jember.</p>

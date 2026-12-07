@@ -1,16 +1,47 @@
 <?php
 
-namespace App\Http\Controllers\User;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Destination;
 use App\Models\Report;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-class UserReportController extends Controller
+class ReportController extends Controller
 {
-    public function index()
+    public function adminIndex(Request $request)
+    {
+        $query = Report::with(['user', 'destination']);
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $reports = $query->latest()->paginate(10)->withQueryString();
+
+        return view('admin.reports.index', compact('reports'));
+    }
+
+    public function adminShow(Report $report)
+    {
+        $report->load(['user', 'destination.category']);
+        return view('admin.reports.show', compact('report'));
+    }
+
+    public function adminUpdate(Request $request, Report $report)
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:Menunggu,Diproses,Diterima,Ditolak'],
+            'admin_note' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $report->update($validated);
+
+        return redirect()->route('admin.reports.show', $report)
+            ->with('success', 'Status laporan dan catatan Admin berhasil disimpan.');
+    }
+
+    public function userIndex()
     {
         $reports = Report::with('destination')
             ->where('user_id', Auth::id())
@@ -20,7 +51,7 @@ class UserReportController extends Controller
         return view('user.reports.index', compact('reports'));
     }
 
-    public function create(Request $request)
+    public function userCreate(Request $request)
     {
         $destinations = Destination::orderBy('name')->get();
         $selectedDestinationId = $request->query('destination_id');
@@ -36,7 +67,7 @@ class UserReportController extends Controller
         return view('user.reports.create', compact('destinations', 'selectedDestinationId', 'reportTypes'));
     }
 
-    public function store(Request $request)
+    public function userStore(Request $request)
     {
         $validated = $request->validate([
             'destination_id' => ['required', 'exists:destinations,id'],

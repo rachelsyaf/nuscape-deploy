@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard Pengguna — NUSCAPE')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}?v=1">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('images/logo.png') }}?v=1">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,14 +13,16 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="{{ asset('css/nuscape.css') }}" rel="stylesheet">
+    @include('layouts.styles')
     @stack('styles')
 </head>
 <body class="bg-nuscape-canvas">
     <nav class="navbar navbar-expand-lg navbar-dark bg-nuscape shadow-sm">
         <div class="container py-1">
             <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="{{ route('home') }}">
-                <span class="brand-emblem"><i class="bi bi-compass"></i></span>
+                <span class="brand-emblem overflow-hidden p-0">
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo NUSCAPE" class="w-100 h-100 rounded-circle object-fit-cover">
+                </span>
                 <div class="lh-1">
                     <span class="brand-title d-block">NUSCAPE</span>
                     <small class="brand-subtitle">MEMBER AREA</small>

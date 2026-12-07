@@ -8,9 +8,9 @@
         <div class="col-md-6 col-lg-5">
             <div class="card bg-white p-4 p-md-5">
                 <div class="text-center mb-4">
-                    <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle"
-                         style="width: 64px; height: 64px; background-color: #fce7f3; color: #e05279; border: 1.5px solid #f9a8d4;">
-                        <i class="bi bi-compass fs-2"></i>
+                    <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle overflow-hidden"
+                         style="width: 68px; height: 68px; background-color: #fce7f3; border: 2px solid #f9a8d4;">
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo NUSCAPE" class="w-100 h-100 object-fit-cover">
                     </div>
 
                     <span class="badge badge-pink-soft rounded-pill px-3 py-1 mb-2">SELAMAT DATANG KEMBALI</span>
@@ -41,6 +41,7 @@
                                 <i class="bi bi-envelope text-pink-rose"></i>
                             </span>
                             <input type="email" id="email" name="email"
+                                   value="{{ old('email', request()->cookie('nuscape_remember_email')) }}"
                                    autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"
                                    class="form-control border-start-0 ps-1 bg-white"
                                    style="border-radius: 0 0.7rem 0.7rem 0;"
@@ -70,7 +71,8 @@
 
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="remember" id="remember">
+                            <input class="form-check-input" type="checkbox" name="remember" id="remember"
+                                   {{ old('remember', request()->cookie('nuscape_remember_email')) ? 'checked' : '' }}>
                             <label class="form-check-label small text-muted" for="remember">
                                 Ingat saya
                             </label>

@@ -3,52 +3,8 @@
 @section('title', 'Katalog Destinasi Wisata Jember — NUSCAPE')
 
 @section('content')
-@php
-    $allCategories = $categories ?? \App\Models\Category::all();
-
-    $resolvePhoto = function ($dest, $index = 0) {
-        $raw = $dest->main_image ?? $dest->image ?? $dest->thumbnail ?? $dest->cover_image ?? null;
-        if ($raw && \Illuminate\Support\Str::startsWith($raw, 'http')) {
-            return $raw;
-        }
-        if ($raw && file_exists(public_path('storage/' . $raw))) {
-            return asset('storage/' . $raw);
-        }
-
-        $name = strtolower(($dest->name ?? '') . ' ' . ($dest->category->name ?? ''));
-        if (str_contains($name, 'papuma') || str_contains($name, 'pantai') || str_contains($name, 'payangan') || str_contains($name, 'watu ulo') || str_contains($name, 'bahari')) {
-            $pool = [
-                'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=85',
-                'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=900&q=85',
-                'https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=900&q=85',
-            ];
-            return $pool[$index % count($pool)];
-        }
-        if (str_contains($name, 'rembangan') || str_contains($name, 'puncak') || str_contains($name, 'gunung') || str_contains($name, 'bukit') || str_contains($name, 'gambir')) {
-            $pool = [
-                'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=85',
-                'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=85',
-            ];
-            return $pool[$index % count($pool)];
-        }
-        if (str_contains($name, 'tancak') || str_contains($name, 'air terjun') || str_contains($name, 'curug')) {
-            return 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=900&q=85';
-        }
-
-        $defaults = [
-            'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=85',
-            'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=900&q=85',
-            'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=85',
-            'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=85',
-            'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=900&q=85',
-            'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=85',
-        ];
-        return $defaults[$index % count($defaults)];
-    };
-@endphp
-
 <section class="py-5 text-white position-relative"
-         style="background: linear-gradient(135deg, rgba(19, 60, 41, 0.92), rgba(27, 84, 58, 0.86)), url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;">
+         style="background: linear-gradient(135deg, rgba(19, 60, 41, 0.92), rgba(27, 84, 58, 0.86)), url('{{ asset('images/hero-bg.jpg') }}') center/cover no-repeat;">
     <div class="container py-2">
         <span class="badge rounded-pill px-3 py-2 mb-2"
               style="background: rgba(252, 231, 243, 0.16); color: #fbcfe8; border: 1px solid rgba(252, 231, 243, 0.3); letter-spacing: 0.08em;">
@@ -82,7 +38,7 @@
                     </label>
                     <select name="category" class="form-select rounded-pill px-3">
                         <option value="">Semua Kategori</option>
-                        @foreach($allCategories as $category)
+                        @foreach($categories as $category)
                             <option value="{{ $category->slug ?? $category->id }}"
                                 {{ request('category') == ($category->slug ?? $category->id) ? 'selected' : '' }}>
                                 {{ $category->name }}
@@ -108,7 +64,7 @@
                     <button type="submit" class="btn btn-pink-pill w-100 py-2">
                         <i class="bi bi-search me-1"></i> Cari
                     </button>
-                    @if(request()->hasAny(['search', 'category', 'price']) && (request('search') || request('category') || request('price')))
+                    @if(request('search') || request('category') || request('price'))
                         <a href="{{ route('destinations.index') }}" class="btn btn-outline-secondary rounded-pill px-3 py-2" title="Reset Filter">
                             <i class="bi bi-arrow-counterclockwise"></i>
                         </a>
@@ -119,16 +75,12 @@
     </div>
 
     <div class="row g-4">
-        @forelse($destinations as $index => $destination)
-            @php
-                $photoUrl = $resolvePhoto($destination, $index);
-                $price = $destination->ticket_price ?? $destination->price ?? 0;
-            @endphp
+        @forelse($destinations as $destination)
             <div class="col-md-6 col-lg-4">
                 <div class="card card-destination bg-white h-100 d-flex flex-column">
                     <div class="position-relative overflow-hidden" style="height: 235px;">
-                        <img src="{{ $photoUrl }}"
-                             onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=85';"
+                        <img src="{{ $destination->main_image ? asset('storage/' . $destination->main_image) : asset('images/default-wisata.jpg') }}"
+                             onerror="this.onerror=null;this.src='{{ asset('images/default-wisata.jpg') }}';"
                              alt="{{ $destination->name }}"
                              class="w-100 h-100 object-fit-cover"
                              style="transition: transform 0.45s ease;">
@@ -157,27 +109,25 @@
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="small text-muted">
                                 <i class="bi bi-clock text-pink-rose me-1"></i>
-                                {{ $destination->opening_hours ?? $destination->open_hours ?? '07.00 - 17.00 WIB' }}
+                                {{ $destination->opening_hours ?? '07.00 - 17.00 WIB' }}
                             </span>
                             <span class="badge badge-pink-soft rounded-pill px-3 py-1 fs-6">
-                                {{ $price > 0 ? 'Rp ' . number_format($price, 0, ',', '.') : 'Gratis' }}
+                                {{ $destination->ticket_price > 0 ? 'Rp ' . number_format($destination->ticket_price, 0, ',', '.') : 'Gratis' }}
                             </span>
                         </div>
 
                         <p class="small text-nuscape fw-medium mb-2">
                             <i class="bi bi-pin-map me-1 text-pink-rose"></i>
-                            {{ \Illuminate\Support\Str::limit($destination->address ?? 'Kabupaten Jember, Jawa Timur', 68) }}
+                            {{ \Illuminate\Support\Str::limit($destination->address, 68) }}
                         </p>
 
                         <p class="small text-muted mb-4 flex-grow-1">
                             {{ \Illuminate\Support\Str::limit($destination->description, 105) }}
                         </p>
 
-                        <div class="pt-3 d-flex justify-content-between align-items-center"
-                             style="border-top: 1px solid rgba(224, 82, 121, 0.14);">
-                            <span class="small text-muted">Tiket Masuk</span>
+                        <div class="pt-3" style="border-top: 1px solid rgba(224, 82, 121, 0.14);">
                             <a href="{{ route('destinations.show', $destination->slug ?? $destination->id) }}"
-                               class="btn btn-pink-pill btn-sm px-4">
+                               class="btn btn-pink-pill btn-sm w-100 py-2">
                                 Lihat Detail <i class="bi bi-arrow-right ms-1"></i>
                             </a>
                         </div>
@@ -201,10 +151,8 @@
         @endforelse
     </div>
 
-    @if(method_exists($destinations, 'links'))
-        <div class="d-flex justify-content-center mt-5">
-            {{ $destinations->withQueryString()->links() }}
-        </div>
-    @endif
+    <div class="d-flex justify-content-center mt-5">
+        {{ $destinations->links() }}
+    </div>
 </div>
 @endsection

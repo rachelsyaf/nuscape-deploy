@@ -5,8 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Exception;
 use GuzzleHttp\Client;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
@@ -20,57 +25,7 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function redirectToGoogle()
-    {
-        return Socialite::driver('google')->redirect();
-    }
-
-    public function handleGoogleCallback()
-    {
-        try {
-            // Mengatasi masalah sertifikat SSL lokal pada Laragon Windows jika terjadi
-            $driver = Socialite::driver('google');
-            if (app()->environment('local')) {
-                $driver->setHttpClient(new Client(['verify' => false]));
-            }
-
-            $googleUser = $driver->user();
-
-            // Cek apakah email atau google_id sudah terdaftar
-            $user = User::where('google_id', $googleUser->getId())
-                ->orWhere('email', $googleUser->getEmail())
-                ->first();
-
-            if ($user) {
-                // Kaitkan akun secara aman tanpa mengubah role yang sudah ditetapkan (misal admin)
-                $user->update([
-                    'google_id' => $googleUser->getId(),
-                    'avatar' => $user->avatar ?: $googleUser->getAvatar(),
-                ]);
-            } else {
-                // Pengguna baru otomatis mendapatkan role 'user' (bukan admin)
-                $user = User::create([
-                    'name' => $googleUser->getName(),
-                    'email' => $googleUser->getEmail(),
-                    'google_id' => $googleUser->getId(),
-                    'avatar' => $googleUser->getAvatar(),
-                    'role' => 'user',
-                    'password' => null,
-                ]);
-            }
-
-            Auth::login($user, true);
-            request()->session()->regenerate();
-
-            return $this->redirectBasedOnRole($user)
-                ->with('success', 'Selamat datang di NUSCAPE, ' . $user->name . '!');
-        } catch (Exception $e) {
-            return redirect()->route('login')
-                ->with('error', 'Autentikasi Google gagal. Pastikan konfigurasi Google OAuth di .env sudah sesuai.');
-        }
-    }
-
-    public function loginAdmin(Request $request)
+    public function login(Request $request)
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
@@ -84,19 +39,145 @@ class AuthController extends Controller
             $request->session()->regenerate();
             $user = Auth::user();
 
-            if ($user->role !== 'admin') {
-                Auth::logout();
-                return redirect()->route('login')
-                    ->with('error', 'Akun tersebut bukan akun Administrator. Silakan masuk menggunakan Google.');
+            $this->setAuthCookies($request, $user);
+
+            if ($request->boolean('remember')) {
+                Cookie::queue('nuscape_remember_email', $request->email, 43200);
+            } else {
+                Cookie::queue(Cookie::forget('nuscape_remember_email'));
             }
 
-            return redirect()->route('admin.dashboard')
-                ->with('success', 'Berhasil masuk sebagai Administrator NUSCAPE.');
+            return $this->redirectBasedOnRole($user)
+                ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
         }
 
         return back()->withErrors([
-            'email' => 'Email atau kata sandi Administrator tidak sesuai.',
+            'email' => 'Email atau kata sandi tidak sesuai.',
         ])->onlyInput('email');
+    }
+
+    public function showRegister()
+    {
+        return view('auth.register');
+    }
+
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+        ]);
+        $user->forceFill(['role' => 'user'])->save();
+
+        Auth::login($user);
+        $request->session()->regenerate();
+        $this->setAuthCookies($request, $user);
+
+        return redirect()->route('user.dashboard')
+            ->with('success', 'Pendaftaran berhasil! Selamat datang di NUSCAPE.');
+    }
+
+    public function redirectToGoogle()
+    {
+        return Socialite::driver('google')->redirect();
+    }
+
+    public function handleGoogleCallback(Request $request)
+    {
+        try {
+            $driver = Socialite::driver('google');
+            if (app()->environment('local')) {
+                $driver->setHttpClient(new Client(['verify' => false]));
+            }
+
+            $googleUser = $driver->user();
+
+            $user = User::where('google_id', $googleUser->getId())
+                ->orWhere('email', $googleUser->getEmail())
+                ->first();
+
+            if ($user) {
+                $user->update([
+                    'google_id' => $googleUser->getId(),
+                    'avatar' => $user->avatar ?: $googleUser->getAvatar(),
+                ]);
+            } else {
+                $user = User::create([
+                    'name' => $googleUser->getName(),
+                    'email' => $googleUser->getEmail(),
+                    'google_id' => $googleUser->getId(),
+                    'avatar' => $googleUser->getAvatar(),
+                    'role' => 'user',
+                    'password' => null,
+                ]);
+            }
+
+            Auth::login($user, true);
+            $request->session()->regenerate();
+            $this->setAuthCookies($request, $user);
+
+            return $this->redirectBasedOnRole($user)
+                ->with('success', 'Selamat datang di NUSCAPE, ' . $user->name . '!');
+        } catch (Exception $e) {
+            return redirect()->route('login')
+                ->with('error', 'Autentikasi Google gagal. Pastikan konfigurasi Google OAuth di .env sudah sesuai.');
+        }
+    }
+
+    public function showForgotPassword()
+    {
+        return view('auth.forgot-password');
+    }
+
+    public function sendResetLink(Request $request)
+    {
+        $request->validate(['email' => ['required', 'email']]);
+
+        $status = Password::sendResetLink($request->only('email'));
+
+        return $status === Password::RESET_LINK_SENT
+            ? back()->with('status', 'Tautan atur ulang kata sandi telah dikirim ke emailmu.')
+            : back()->withErrors(['email' => 'Email tidak ditemukan di sistem.']);
+    }
+
+    public function showResetPassword(Request $request, string $token)
+    {
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $request->query('email'),
+        ]);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'token' => ['required'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'min:8', 'confirmed'],
+        ]);
+
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function (User $user, string $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                event(new PasswordReset($user));
+            }
+        );
+
+        return $status === Password::PASSWORD_RESET
+            ? redirect()->route('login')->with('status', 'Kata sandi berhasil diperbarui. Silakan masuk.')
+            : back()->withErrors(['email' => 'Token reset kata sandi tidak valid atau sudah kedaluwarsa.']);
     }
 
     public function logout(Request $request)
@@ -105,8 +186,18 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
+        Cookie::queue(Cookie::forget('nuscape_user_name'));
+        Cookie::queue(Cookie::forget('nuscape_last_active'));
+
         return redirect()->route('home')
             ->with('success', 'Anda telah berhasil keluar dari sistem.');
+    }
+
+    protected function setAuthCookies(Request $request, User $user): void
+    {
+        $request->session()->put('last_activity_time', time());
+        Cookie::queue('nuscape_user_name', $user->name, 120);
+        Cookie::queue('nuscape_last_active', now()->toDateTimeString(), 120);
     }
 
     protected function redirectBasedOnRole(User $user)

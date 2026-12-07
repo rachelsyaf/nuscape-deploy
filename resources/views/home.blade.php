@@ -3,20 +3,6 @@
 @section('title', 'NUSCAPE — Jelajahi Pesona Alam & Budaya Kabupaten Jember')
 
 @section('content')
-@php
-    $heroDestinations = ($featuredDestinations ?? $destinations ?? \App\Models\Destination::with('category')->latest()->take(6)->get());
-    $allCategories = ($categories ?? \App\Models\Category::all());
-    $fallbackPhotos = [
-        'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80',
-        'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=600&q=80',
-        'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80',
-        'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=600&q=80',
-        'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=600&q=80',
-        'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=600&q=80',
-    ];
-@endphp
-
-<!-- HERO SECTION (Gaya Referensi + Tema Pink & Hijau) -->
 <section class="hero-elevate">
     <div class="container text-center my-auto pt-3">
         <span class="badge rounded-pill px-3 py-2 mb-3" style="background: rgba(252, 231, 243, 0.16); color: #fbcfe8; border: 1px solid rgba(252, 231, 243, 0.3); letter-spacing: 0.08em;">
@@ -37,7 +23,6 @@
             </a>
         </div>
 
-        <!-- Floating Glass Search Bar -->
         <form action="{{ route('destinations.index') }}" method="GET" class="glass-search-bar text-start mb-5">
             <div class="row g-2 align-items-center">
                 <div class="col-md-5 search-divider">
@@ -58,7 +43,7 @@
                             <label class="glass-search-label">Kategori Wisata</label>
                             <select name="category" class="form-select glass-search-select">
                                 <option value="">Semua Kategori</option>
-                                @foreach($allCategories as $cat)
+                                @foreach($categories as $cat)
                                     <option value="{{ $cat->slug ?? $cat->id }}">{{ $cat->name }}</option>
                                 @endforeach
                             </select>
@@ -75,21 +60,14 @@
         </form>
     </div>
 
-    <!-- Baris 6 Kartu Destinasi di Bawah Hero -->
     <div class="container">
         <div class="row g-3">
-            @forelse($heroDestinations as $index => $dest)
-                @php
-                    $rawImg = $dest->main_image ?? $dest->image ?? $dest->thumbnail ?? $dest->cover_image ?? null;
-                    $imgUrl = ($rawImg && \Illuminate\Support\Str::startsWith($rawImg, 'http'))
-                        ? $rawImg
-                        : (($rawImg && file_exists(public_path('storage/' . $rawImg)))
-                            ? asset('storage/' . $rawImg)
-                            : $fallbackPhotos[$index % count($fallbackPhotos)]);
-                @endphp
+            @forelse($featuredDestinations as $dest)
                 <div class="col-6 col-md-4 col-lg-2">
                     <a href="{{ route('destinations.show', $dest->slug ?? $dest->id) }}" class="hero-dest-card">
-                        <img src="{{ $imgUrl }}" alt="{{ $dest->name }}">
+                        <img src="{{ $dest->main_image ? asset('storage/' . $dest->main_image) : asset('images/default-wisata.jpg') }}"
+                             onerror="this.onerror=null;this.src='{{ asset('images/default-wisata.jpg') }}';"
+                             alt="{{ $dest->name }}">
                         <div class="hero-dest-overlay" style="justify-content: flex-end;">
                             <div>
                                 <div class="hero-dest-title text-truncate">{{ $dest->name }}</div>
@@ -99,10 +77,10 @@
                     </a>
                 </div>
             @empty
-                @foreach(['Pantai Tanjung Papuma', 'Teluk Love Payangan', 'Puncak Rembangan', 'Air Terjun Tancak', 'Pantai Watu Ulo', 'Taman Botani'] as $i => $sampleName)
+                @foreach(['Pantai Tanjung Papuma', 'Teluk Love Payangan', 'Puncak Rembangan', 'Air Terjun Tancak', 'Pantai Watu Ulo', 'Taman Botani'] as $sampleName)
                     <div class="col-6 col-md-4 col-lg-2">
                         <a href="{{ route('destinations.index') }}" class="hero-dest-card">
-                            <img src="{{ $fallbackPhotos[$i] }}" alt="{{ $sampleName }}">
+                            <img src="{{ asset('images/default-wisata.jpg') }}" alt="{{ $sampleName }}">
                             <div class="hero-dest-overlay" style="justify-content: flex-end;">
                                 <div>
                                     <div class="hero-dest-title text-truncate">{{ $sampleName }}</div>
@@ -117,7 +95,6 @@
     </div>
 </section>
 
-<!-- SECTION KATEGORI & REKOMENDASI -->
 <section class="container py-5 mt-3">
     <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
         <div>
@@ -130,7 +107,7 @@
     </div>
 
     <div class="row g-3">
-        @foreach($allCategories as $cat)
+        @foreach($categories as $cat)
             <div class="col-6 col-md-4 col-lg-3">
                 <a href="{{ route('destinations.index', ['category' => $cat->slug ?? $cat->id]) }}"
                    class="card border-0 shadow-sm rounded-4 p-3 text-decoration-none h-100 card-destination bg-white">

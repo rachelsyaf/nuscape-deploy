@@ -1,20 +1,32 @@
 @extends('layouts.app')
 
-@section('title', ($destination->name ?? 'Detail Destinasi') . ' — NUSCAPE')
+@section('title', $destination->name . ' — NUSCAPE')
 
 @section('content')
 @php
-    $raw = $destination->main_image ?? $destination->image ?? $destination->thumbnail ?? null;
-    $heroImg = ($raw && \Illuminate\Support\Str::startsWith($raw, 'http'))
-        ? $raw
-        : (($raw && file_exists(public_path('storage/' . $raw)))
-            ? asset('storage/' . $raw)
-            : 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=85');
-    $price = $destination->ticket_price ?? $destination->price ?? 0;
+    $heroImg = $destination->main_image
+        ? asset('storage/' . $destination->main_image)
+        : asset('images/hero-bg.png');
     $lat = $destination->latitude ?? -8.4278;
     $lng = $destination->longitude ?? 113.5553;
     $mapsDestination = urlencode($destination->name . ', ' . ($destination->address ?? 'Kabupaten Jember'));
 @endphp
+
+<style>
+    .gallery-item-trigger {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .gallery-item-trigger:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 22px rgba(19, 60, 41, 0.12);
+    }
+    .gallery-item-trigger img {
+        transition: transform 0.3s ease;
+    }
+    .gallery-item-trigger:hover img {
+        transform: scale(1.03);
+    }
+</style>
 
 <section class="position-relative text-white py-5"
          style="min-height: 400px; background: linear-gradient(180deg, rgba(19,60,41,0.45) 0%, rgba(19,60,41,0.92) 100%), url('{{ $heroImg }}') center/cover no-repeat; display: flex; align-items: flex-end;">
@@ -31,7 +43,7 @@
             {{ $destination->name }}
         </h1>
         <p class="mb-0" style="color: #fbcfe8;">
-            <i class="bi bi-geo-alt-fill me-1"></i> {{ $destination->address ?? 'Kabupaten Jember, Jawa Timur' }}
+            <i class="bi bi-geo-alt-fill me-1"></i> {{ $destination->address }}
         </p>
     </div>
 </section>
@@ -46,7 +58,7 @@
                     {{ $destination->description }}
                 </p>
 
-                @if(isset($destination->facilities) && $destination->facilities->isNotEmpty())
+                @if($destination->facilities->isNotEmpty())
                     <hr style="border-color: rgba(224, 82, 121, 0.16);">
                     <h3 class="h4 fw-bold text-nuscape mb-3">Fasilitas Tersedia</h3>
                     <div class="d-flex flex-wrap gap-2">
@@ -59,18 +71,42 @@
                 @endif
             </div>
 
-            @if(isset($destination->galleries) && $destination->galleries->isNotEmpty())
+            @if($destination->galleries->isNotEmpty())
                 <div class="card bg-white p-4 mb-4">
-                    <h3 class="h4 fw-bold text-nuscape mb-3">Galeri Foto</h3>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="h4 fw-bold text-nuscape mb-0">Galeri Foto</h3>
+                        <small class="text-muted">Klik foto untuk memperbesar</small>
+                    </div>
                     <div class="row g-3">
                         @foreach($destination->galleries as $gallery)
                             @php
-                                $gPath = $gallery->image_path ?? $gallery->image ?? '';
-                                $gUrl = \Illuminate\Support\Str::startsWith($gPath, 'http') ? $gPath : asset('storage/' . $gPath);
+                                $gallerySrc = ($gallery->image && !str_ends_with($gallery->image, '.svg') && $gallery->image !== 'default-wisata.jpg')
+                                    ? asset('storage/' . $gallery->image)
+                                    : asset('images/default-wisata.jpg');
+                                $hasCaption = filled($gallery->caption);
                             @endphp
                             <div class="col-6 col-md-4">
-                                <img src="{{ $gUrl }}" alt="{{ $gallery->caption ?? $destination->name }}"
-                                     class="w-100 rounded-4 object-fit-cover" style="height: 170px;">
+                                <div class="border rounded-4 overflow-hidden h-100 d-flex flex-column bg-white gallery-item-trigger"
+                                     role="button"
+                                     data-bs-toggle="modal"
+                                     data-bs-target="#galleryModal"
+                                     data-index="{{ $loop->index }}"
+                                     data-image="{{ $gallerySrc }}"
+                                     data-caption="{{ $gallery->caption ?? '' }}"
+                                     style="cursor: pointer;">
+                                    <div class="overflow-hidden {{ $hasCaption ? '' : 'flex-grow-1' }}"
+                                         style="{{ $hasCaption ? 'height: 175px;' : 'min-height: 175px;' }}">
+                                        <img src="{{ $gallerySrc }}"
+                                             onerror="this.onerror=null;this.src='{{ asset('images/default-wisata.jpg') }}';"
+                                             alt="{{ $gallery->caption ?: $destination->name }}"
+                                             class="w-100 h-100 object-fit-cover">
+                                    </div>
+                                    @if($hasCaption)
+                                        <div class="p-2 px-3 bg-white border-top d-flex align-items-center">
+                                            <small class="text-muted lh-sm">{{ $gallery->caption }}</small>
+                                        </div>
+                                    @endif
+                                </div>
                             </div>
                         @endforeach
                     </div>
@@ -91,7 +127,7 @@
                 <div class="p-3 rounded-4 mb-3" style="background: #fdf2f6; border: 1px solid rgba(224, 82, 121, 0.18);">
                     <div class="small text-muted">Harga Tiket Masuk</div>
                     <div class="fs-4 fw-bold text-pink-rose">
-                        {{ $price > 0 ? 'Rp ' . number_format($price, 0, ',', '.') : 'Gratis' }}
+                        {{ $destination->ticket_price > 0 ? 'Rp ' . number_format($destination->ticket_price, 0, ',', '.') : 'Gratis' }}
                     </div>
                 </div>
 
@@ -99,7 +135,7 @@
                     <div class="small text-muted">Jam Operasional</div>
                     <div class="fw-bold text-nuscape">
                         <i class="bi bi-clock me-1"></i>
-                        {{ $destination->opening_hours ?? $destination->open_hours ?? '07.00 - 17.00 WIB' }}
+                        {{ $destination->opening_hours ?? '07.00 - 17.00 WIB' }}
                     </div>
                 </div>
 
@@ -110,11 +146,19 @@
                     </a>
 
                     @auth
-                        <a href="{{ route('user.reports.create', ['destination_id' => $destination->id]) }}"
-                           class="btn btn-outline-blush text-pink-rose py-2 rounded-pill"
-                           style="border-color: #f9a8d4; color: #e05279 !important;">
-                            <i class="bi bi-flag me-1"></i> Laporkan Pembaruan Info
-                        </a>
+                        @if((auth()->user()->role ?? '') === 'admin')
+                            <a href="{{ route('admin.destinations.edit', $destination) }}"
+                               class="btn btn-outline-blush text-pink-rose py-2 rounded-pill"
+                               style="border-color: #f9a8d4; color: #e05279 !important;">
+                                <i class="bi bi-pencil-square me-1"></i> Edit Data Destinasi
+                            </a>
+                        @else
+                            <a href="{{ route('user.reports.create', ['destination_id' => $destination->id]) }}"
+                               class="btn btn-outline-blush text-pink-rose py-2 rounded-pill"
+                               style="border-color: #f9a8d4; color: #e05279 !important;">
+                                <i class="bi bi-flag me-1"></i> Laporkan Pembaruan Info
+                            </a>
+                        @endif
                     @else
                         <a href="{{ route('login') }}"
                            class="btn btn-outline-secondary py-2 rounded-pill small">
@@ -122,6 +166,40 @@
                         </a>
                     @endauth
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="galleryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 overflow-hidden shadow">
+            <div class="modal-header border-0 py-3 px-4">
+                <div class="d-flex align-items-center gap-2">
+                    <h6 class="modal-title fw-bold text-nuscape mb-0">{{ $destination->name }}</h6>
+                    <span id="galleryModalCounter" class="badge badge-green-soft rounded-pill"></span>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body p-0 bg-dark text-center position-relative">
+                <button type="button" id="galleryPrevBtn"
+                        class="btn btn-light rounded-circle position-absolute top-50 start-0 translate-middle-y ms-3 shadow d-flex align-items-center justify-content-center"
+                        aria-label="Foto sebelumnya"
+                        style="width: 40px; height: 40px; opacity: 0.9; z-index: 5;">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+
+                <img id="galleryModalImage" src="" alt="{{ $destination->name }}" class="img-fluid w-100" style="max-height: 75vh; object-fit: contain;">
+
+                <button type="button" id="galleryNextBtn"
+                        class="btn btn-light rounded-circle position-absolute top-50 end-0 translate-middle-y me-3 shadow d-flex align-items-center justify-content-center"
+                        aria-label="Foto berikutnya"
+                        style="width: 40px; height: 40px; opacity: 0.9; z-index: 5;">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+            <div id="galleryModalFooter" class="modal-footer border-0 justify-content-start bg-white py-3 px-4 d-none">
+                <p id="galleryModalCaption" class="small text-dark fw-medium mb-0"></p>
             </div>
         </div>
     </div>
@@ -142,6 +220,73 @@
         L.marker([lat, lng]).addTo(map)
             .bindPopup(@json($destination->name))
             .openPopup();
+
+        const galleryModal = document.getElementById('galleryModal');
+        const triggers = Array.from(document.querySelectorAll('.gallery-item-trigger'));
+        const modalImage = document.getElementById('galleryModalImage');
+        const modalFooter = document.getElementById('galleryModalFooter');
+        const modalCaption = document.getElementById('galleryModalCaption');
+        const modalCounter = document.getElementById('galleryModalCounter');
+        const prevBtn = document.getElementById('galleryPrevBtn');
+        const nextBtn = document.getElementById('galleryNextBtn');
+
+        let currentGalleryIndex = 0;
+
+        function showGallerySlide(index) {
+            if (triggers.length === 0) return;
+
+            currentGalleryIndex = (index + triggers.length) % triggers.length;
+            const activeItem = triggers[currentGalleryIndex];
+            const imgEl = activeItem.querySelector('img');
+            const imageSrc = (imgEl && imgEl.currentSrc) ? imgEl.currentSrc : activeItem.getAttribute('data-image');
+            const captionText = (activeItem.getAttribute('data-caption') || '').trim();
+
+            modalImage.src = imageSrc;
+            modalImage.alt = captionText || @json($destination->name);
+            modalCounter.textContent = `${currentGalleryIndex + 1} / ${triggers.length}`;
+
+            if (captionText !== '') {
+                modalCaption.textContent = captionText;
+                modalFooter.classList.remove('d-none');
+            } else {
+                modalCaption.textContent = '';
+                modalFooter.classList.add('d-none');
+            }
+        }
+
+        if (galleryModal && triggers.length > 0) {
+            const hasMultiple = triggers.length > 1;
+            prevBtn.classList.toggle('d-none', !hasMultiple);
+            nextBtn.classList.toggle('d-none', !hasMultiple);
+
+            galleryModal.addEventListener('show.bs.modal', function (event) {
+                const trigger = event.relatedTarget;
+                if (!trigger) return;
+
+                const clickedIndex = parseInt(trigger.getAttribute('data-index'), 10);
+                showGallerySlide(isNaN(clickedIndex) ? 0 : clickedIndex);
+            });
+
+            prevBtn.addEventListener('click', function () {
+                showGallerySlide(currentGalleryIndex - 1);
+            });
+
+            nextBtn.addEventListener('click', function () {
+                showGallerySlide(currentGalleryIndex + 1);
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (!galleryModal.classList.contains('show') || !hasMultiple) return;
+
+                if (event.key === 'ArrowRight') {
+                    event.preventDefault();
+                    showGallerySlide(currentGalleryIndex + 1);
+                } else if (event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    showGallerySlide(currentGalleryIndex - 1);
+                }
+            });
+        }
     });
 </script>
 @endpush
