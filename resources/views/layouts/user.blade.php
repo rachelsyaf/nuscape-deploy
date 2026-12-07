@@ -3,23 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Dashboard Pengguna - NUSCAPE')</title>
+    <title>@yield('title', 'Dashboard Pengguna — NUSCAPE')</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ asset('css/nuscape.css') }}" rel="stylesheet">
     @stack('styles')
 </head>
-<body class="bg-light">
+<body class="bg-nuscape-canvas">
     <nav class="navbar navbar-expand-lg navbar-dark bg-nuscape shadow-sm">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="{{ route('home') }}">
-                <i class="bi bi-compass-fill text-warning me-1"></i> NUSCAPE
+        <div class="container py-1">
+            <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="{{ route('home') }}">
+                <span class="brand-emblem"><i class="bi bi-compass"></i></span>
+                <div class="lh-1">
+                    <span class="brand-title d-block">NUSCAPE</span>
+                    <small class="brand-subtitle">MEMBER AREA</small>
+                </div>
             </a>
-            <div class="ms-auto d-flex align-items-center gap-3">
-                <a href="{{ route('home') }}" class="text-white text-decoration-none small">Lihat Beranda</a>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <a href="{{ route('home') }}" class="btn btn-outline-blush btn-sm rounded-pill px-3">
+                    <i class="bi bi-house-door me-1"></i> Beranda
+                </a>
                 <form action="{{ route('logout') }}" method="POST" class="d-inline">
                     @csrf
-                    <button type="submit" class="btn btn-outline-light btn-sm">Keluar</button>
+                    <button type="submit" class="btn btn-pink-pill btn-sm px-3">Keluar</button>
                 </form>
             </div>
         </div>
@@ -28,24 +39,27 @@
     <div class="container py-4">
         <div class="row g-4">
             <div class="col-lg-3">
-                <div class="card border-0 shadow-sm rounded-4">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
-                            <img src="{{ auth()->user()->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode(auth()->user()->name) }}"
-                                 alt="Avatar" class="rounded-circle object-fit-cover" width="48" height="48">
+                <div class="card bg-white">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center gap-3 mb-3 pb-3" style="border-bottom: 1px solid rgba(224, 82, 121, 0.15);">
+                            <img src="{{ auth()->user()->avatar_url }}"
+                                 alt="{{ auth()->user()->name }}" class="rounded-circle object-fit-cover flex-shrink-0"
+                                 style="border: 2px solid #f9a8d4;" width="50" height="50">
                             <div class="overflow-hidden">
-                                <div class="fw-bold text-truncate">{{ auth()->user()->name }}</div>
+                                <div class="fw-bold text-nuscape text-truncate">{{ auth()->user()->name }}</div>
                                 <div class="small text-muted text-truncate">{{ auth()->user()->email }}</div>
+                                <span class="badge badge-pink-soft rounded-pill mt-1">Wisatawan</span>
                             </div>
                         </div>
+
                         <div class="list-group list-group-flush">
-                            <a href="{{ route('user.dashboard') }}" class="list-group-item list-group-item-action border-0 rounded-3 {{ request()->routeIs('user.dashboard') ? 'active bg-success' : '' }}">
+                            <a href="{{ route('user.dashboard') }}" class="list-group-item list-group-item-action border-0 user-sidebar-link {{ request()->routeIs('user.dashboard') ? 'active' : '' }}">
                                 <i class="bi bi-grid me-2"></i> Ringkasan
                             </a>
-                            <a href="{{ route('user.reports.index') }}" class="list-group-item list-group-item-action border-0 rounded-3 {{ request()->routeIs('user.reports.*') ? 'active bg-success' : '' }}">
+                            <a href="{{ route('user.reports.index') }}" class="list-group-item list-group-item-action border-0 user-sidebar-link {{ request()->routeIs('user.reports.*') ? 'active' : '' }}">
                                 <i class="bi bi-flag me-2"></i> Laporan Saya
                             </a>
-                            <a href="{{ route('user.profile.edit') }}" class="list-group-item list-group-item-action border-0 rounded-3 {{ request()->routeIs('user.profile.*') ? 'active bg-success' : '' }}">
+                            <a href="{{ route('user.profile.edit') }}" class="list-group-item list-group-item-action border-0 user-sidebar-link {{ request()->routeIs('user.profile.*') ? 'active' : '' }}">
                                 <i class="bi bi-person me-2"></i> Edit Profil
                             </a>
                         </div>
@@ -55,13 +69,13 @@
 
             <div class="col-lg-9">
                 @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show">
+                    <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm">
                         {{ session('success') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
                 @endif
                 @if(session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show">
+                    <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-sm">
                         {{ session('error') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>

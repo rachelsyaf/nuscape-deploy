@@ -28,9 +28,17 @@
             </thead>
             <tbody>
                 @forelse($destinations as $dest)
+                    @php
+                        $rawImg = $dest->main_image ?? $dest->image ?? $dest->thumbnail ?? null;
+                        $thumbUrl = ($rawImg && \Illuminate\Support\Str::startsWith($rawImg, 'http'))
+                            ? $rawImg
+                            : (($rawImg && file_exists(public_path('storage/' . $rawImg)))
+                                ? asset('storage/' . $rawImg)
+                                : ($dest->main_image_url ?? 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=300&q=80'));
+                    @endphp
                     <tr>
                         <td>
-                            <img src="{{ $dest->main_image_url }}" alt="{{ $dest->name }}" class="rounded-3" width="68" height="48" style="object-fit: cover;">
+                            <img src="{{ $thumbUrl }}" alt="{{ $dest->name }}" class="rounded-3" width="68" height="48" style="object-fit: cover;">
                         </td>
                         <td class="fw-semibold">{{ $dest->name }}</td>
                         <td><span class="badge-category">{{ $dest->category->name }}</span></td>

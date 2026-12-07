@@ -78,7 +78,7 @@
             </div>
 
             <div class="col-12">
-                <label class="form-label fw-semibold">Foto Utama (JPG, JPEG, PNG, WEBP — Maks. 2MB) <span class="text-danger">*</span></label>
+                <label class="form-label fw-semibold">Foto Utama (JPG, JPEG, PNG, WEBP — Maks. 5MB) <span class="text-danger">*</span></label>
                 <input type="file" name="main_image" class="form-control @error('main_image') is-invalid @enderror" accept=".jpg,.jpeg,.png,.webp" required>
                 @error('main_image') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>

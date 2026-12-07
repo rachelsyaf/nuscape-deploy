@@ -18,7 +18,7 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label fw-semibold">Pilih Foto (JPG, JPEG, PNG, WEBP — Maks. 2MB) <span class="text-danger">*</span></label>
+            <label class="form-label fw-semibold">Pilih Foto (JPG, JPEG, PNG, WEBP — Maks. 5MB) <span class="text-danger">*</span></label>
             <input type="file" name="image" id="galleryImageInput" class="form-control @error('image') is-invalid @enderror" accept=".jpg,.jpeg,.png,.webp" required>
             @error('image') <div class="invalid-feedback">{{ $message }}</div> @enderror
             <img id="galleryPreview" src="#" alt="Preview" class="img-fluid rounded-3 mt-3 d-none border" style="max-height: 220px;">

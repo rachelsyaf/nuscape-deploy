@@ -1,127 +1,152 @@
 @extends('layouts.app')
 
+@section('title', 'NUSCAPE — Jelajahi Pesona Alam & Budaya Kabupaten Jember')
+
 @section('content')
-<div class="container py-4">
-    <!-- Hero Section -->
-    <section class="hero-nuscape p-4 p-lg-5 mb-5 shadow-sm">
-        <div class="row align-items-center g-4">
-            <div class="col-lg-7">
-                <span class="badge bg-light text-success px-3 py-2 rounded-pill mb-3 fw-semibold">
-                    <i class="bi bi-geo-alt-fill me-1"></i> Kabupaten Jember, Jawa Timur
-                </span>
-                <h1 class="display-5 fw-bold text-white mb-3">
-                    Jelajahi Pesona Alam & Budaya Kabupaten Jember
-                </h1>
-                <p class="lead text-white-50 mb-4">
-                    NUSCAPE menyajikan informasi destinasi wisata Kabupaten Jember secara terpusat, lengkap dengan galeri foto, rincian fasilitas, peta interaktif, dan navigasi lokasi.
-                </p>
-                <div class="d-flex flex-wrap gap-3">
-                    <a href="{{ route('destinations.index') }}" class="btn btn-light text-success fw-bold px-4 py-2 rounded-3">
-                        <i class="bi bi-compass me-1"></i> Jelajahi Wisata
-                    </a>
-                    <a href="{{ route('about') }}" class="btn btn-outline-light px-4 py-2 rounded-3">
-                        Pelajari NUSCAPE
-                    </a>
-                </div>
-            </div>
-            <div class="col-lg-5">
-                @if($featuredDestinations->isNotEmpty())
-                    <div class="card border-0 rounded-4 overflow-hidden shadow">
-                        <img src="{{ $featuredDestinations->first()->main_image_url }}" alt="{{ $featuredDestinations->first()->name }}" style="height: 290px; object-fit: cover;">
-                        <div class="card-body bg-white text-dark p-3">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <small class="text-success fw-bold">{{ $featuredDestinations->first()->category->name }}</small>
-                                    <h6 class="fw-bold mb-0">{{ $featuredDestinations->first()->name }}</h6>
-                                </div>
-                                <a href="{{ route('destinations.show', $featuredDestinations->first()->slug) }}" class="btn btn-sm btn-nuscape">Lihat</a>
-                            </div>
+@php
+    $heroDestinations = ($featuredDestinations ?? $destinations ?? \App\Models\Destination::with('category')->latest()->take(6)->get());
+    $allCategories = ($categories ?? \App\Models\Category::all());
+    $fallbackPhotos = [
+        'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80',
+        'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=600&q=80',
+        'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80',
+        'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=600&q=80',
+        'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=600&q=80',
+        'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=600&q=80',
+    ];
+@endphp
+
+<!-- HERO SECTION (Gaya Referensi + Tema Pink & Hijau) -->
+<section class="hero-elevate">
+    <div class="container text-center my-auto pt-3">
+        <span class="badge rounded-pill px-3 py-2 mb-3" style="background: rgba(252, 231, 243, 0.16); color: #fbcfe8; border: 1px solid rgba(252, 231, 243, 0.3); letter-spacing: 0.08em;">
+            <i class="bi bi-geo-alt-fill me-1"></i> KABUPATEN JEMBER, JAWA TIMUR
+        </span>
+
+        <h1 class="hero-elevate-title mb-3">
+            Ke Mana Langkahmu Berikutnya?
+        </h1>
+
+        <p class="hero-elevate-subtitle mb-4">
+            Alamnya luas, memukau, dan menanti untuk dijelajahi. Temukan pesona pantai selatan, air terjun, dan wisata edukasi terbaik di Jember.
+        </p>
+
+        <div class="mb-5">
+            <a href="{{ route('destinations.index') }}" class="btn btn-blush-pill">
+                Jelajahi Destinasi
+            </a>
+        </div>
+
+        <!-- Floating Glass Search Bar -->
+        <form action="{{ route('destinations.index') }}" method="GET" class="glass-search-bar text-start mb-5">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-5 search-divider">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-geo-alt text-white-50 fs-4"></i>
+                        <div class="w-100">
+                            <label class="glass-search-label">Destinasi</label>
+                            <input type="text" name="search" spellcheck="false" autocomplete="off"
+                                   class="form-control glass-search-input" placeholder="Mau wisata ke mana?">
                         </div>
                     </div>
-                @endif
-            </div>
-        </div>
-    </section>
+                </div>
 
-    <!-- Kategori Wisata -->
-    <section class="mb-5">
-        <div class="d-flex justify-content-between align-items-end mb-4">
-            <div>
-                <h2 class="fw-bold mb-1">Kategori Wisata</h2>
-                <p class="text-muted mb-0">Temukan ragam pilihan destinasi sesuai minat perjalanan Anda di Jember.</p>
+                <div class="col-md-4 ps-md-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-tags text-white-50 fs-4"></i>
+                        <div class="w-100">
+                            <label class="glass-search-label">Kategori Wisata</label>
+                            <select name="category" class="form-select glass-search-select">
+                                <option value="">Semua Kategori</option>
+                                @foreach($allCategories as $cat)
+                                    <option value="{{ $cat->slug ?? $cat->id }}">{{ $cat->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 text-md-end">
+                    <button type="submit" class="btn btn-pink-pill w-100">
+                        <i class="bi bi-search me-2"></i> Cari
+                    </button>
+                </div>
             </div>
-        </div>
+        </form>
+    </div>
+
+    <!-- Baris 6 Kartu Destinasi di Bawah Hero -->
+    <div class="container">
         <div class="row g-3">
-            @foreach($categories as $category)
-                <div class="col-md-6 col-lg-3">
-                    <a href="{{ route('destinations.index', ['category' => $category->id]) }}" class="text-decoration-none">
-                        <div class="card h-100 border-0 shadow-sm rounded-4 p-3 bg-white">
-                            <div class="card-body">
-                                <span class="badge-category mb-2 d-inline-block">{{ $category->destinations_count }} Destinasi</span>
-                                <h5 class="fw-bold text-dark mt-1">{{ $category->name }}</h5>
-                                <p class="text-muted small mb-0">{{ Str::limit($category->description, 90) }}</p>
+            @forelse($heroDestinations as $index => $dest)
+                @php
+                    $rawImg = $dest->main_image ?? $dest->image ?? $dest->thumbnail ?? $dest->cover_image ?? null;
+                    $imgUrl = ($rawImg && \Illuminate\Support\Str::startsWith($rawImg, 'http'))
+                        ? $rawImg
+                        : (($rawImg && file_exists(public_path('storage/' . $rawImg)))
+                            ? asset('storage/' . $rawImg)
+                            : $fallbackPhotos[$index % count($fallbackPhotos)]);
+                @endphp
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a href="{{ route('destinations.show', $dest->slug ?? $dest->id) }}" class="hero-dest-card">
+                        <img src="{{ $imgUrl }}" alt="{{ $dest->name }}">
+                        <div class="hero-dest-overlay" style="justify-content: flex-end;">
+                            <div>
+                                <div class="hero-dest-title text-truncate">{{ $dest->name }}</div>
+                                <span class="hero-dest-loc text-truncate">{{ $dest->category->name ?? 'Wisata Jember' }}</span>
                             </div>
                         </div>
                     </a>
                 </div>
-            @endforeach
-        </div>
-    </section>
-
-    <!-- Destinasi Wisata Unggulan -->
-    <section class="mb-5">
-        <div class="d-flex justify-content-between align-items-end mb-4">
-            <div>
-                <h2 class="fw-bold mb-1">Destinasi Wisata Unggulan</h2>
-                <p class="text-muted mb-0">Rekomendasi destinasi populer di Kabupaten Jember yang siap dikunjungi.</p>
-            </div>
-            <a href="{{ route('destinations.index') }}" class="btn btn-outline-nuscape btn-sm">Lihat Semua</a>
-        </div>
-
-        <div class="row g-4">
-            @foreach($featuredDestinations as $dest)
-                <div class="col-md-6 col-lg-4">
-                    <div class="card-destination d-flex flex-column">
-                        <img src="{{ $dest->main_image_url }}" alt="{{ $dest->name }}">
-                        <div class="p-4 d-flex flex-column flex-grow-1">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="badge-category">{{ $dest->category->name }}</span>
-                                <span class="fw-bold text-success small">{{ $dest->formatted_price }}</span>
+            @empty
+                @foreach(['Pantai Tanjung Papuma', 'Teluk Love Payangan', 'Puncak Rembangan', 'Air Terjun Tancak', 'Pantai Watu Ulo', 'Taman Botani'] as $i => $sampleName)
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <a href="{{ route('destinations.index') }}" class="hero-dest-card">
+                            <img src="{{ $fallbackPhotos[$i] }}" alt="{{ $sampleName }}">
+                            <div class="hero-dest-overlay" style="justify-content: flex-end;">
+                                <div>
+                                    <div class="hero-dest-title text-truncate">{{ $sampleName }}</div>
+                                    <span class="hero-dest-loc">Kabupaten Jember</span>
+                                </div>
                             </div>
-                            <h5 class="fw-bold mb-2">{{ $dest->name }}</h5>
-                            <p class="text-muted small mb-3 flex-grow-1">{{ Str::limit($dest->description, 110) }}</p>
-                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                                <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ $dest->opening_hours }}</small>
-                                <a href="{{ route('destinations.show', $dest->slug) }}" class="btn btn-sm btn-nuscape">Detail</a>
-                            </div>
+                        </a>
+                    </div>
+                @endforeach
+            @endforelse
+        </div>
+    </div>
+</section>
+
+<!-- SECTION KATEGORI & REKOMENDASI -->
+<section class="container py-5 mt-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+        <div>
+            <span class="badge badge-pink-soft rounded-pill px-3 py-2 mb-2">KATEGORI PILIHAN</span>
+            <h2 class="fw-bold display-6 text-nuscape mb-0">Temukan Gaya Liburanmu</h2>
+        </div>
+        <a href="{{ route('destinations.index') }}" class="btn btn-outline-success rounded-pill px-4 mt-2 mt-md-0">
+            Lihat Semua <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-3">
+        @foreach($allCategories as $cat)
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{{ route('destinations.index', ['category' => $cat->slug ?? $cat->id]) }}"
+                   class="card border-0 shadow-sm rounded-4 p-3 text-decoration-none h-100 card-destination bg-white">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width: 46px; height: 46px; background-color: #fce7f3; color: #e05279;">
+                            <i class="bi bi-compass fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold text-nuscape mb-0">{{ $cat->name }}</h6>
+                            <small class="text-muted">Eksplorasi Jember</small>
                         </div>
                     </div>
-                </div>
-            @endforeach
-        </div>
-    </section>
-
-    <!-- Pengenalan Potensi Wisata Jember -->
-    <section class="bg-white rounded-4 p-4 p-lg-5 border shadow-sm">
-        <div class="row align-items-center g-4">
-            <div class="col-lg-8">
-                <span class="text-success fw-bold small text-uppercase">Potensi Pariwisata Daerah</span>
-                <h2 class="fw-bold mt-1 mb-3">Mengapa Menjelajahi Kabupaten Jember?</h2>
-                <p class="text-muted mb-3">
-                    Kabupaten Jember memiliki bentang alam yang lengkap mulai dari gugusan pantai selatan di pesisir Samudra Hindia, lereng Pegunungan Argopuro yang sejuk, agrowisata perkebunan kopi dan kakao bersejarah, hingga kekayaan budaya masyarakat Pandhalungan.
-                </p>
-                <p class="text-muted mb-0">
-                    Melalui <strong>NUSCAPE</strong>, wisatawan dapat memeriksa informasi tiket, jam operasional, fasilitas, serta lokasi geografis yang terus diperbarui secara kolaboratif melalui laporan pengunjung dan verifikasi Administrator.
-                </p>
+                </a>
             </div>
-            <div class="col-lg-4 text-lg-end">
-                <div class="p-4 rounded-4" style="background-color: var(--nuscape-sand);">
-                    <div class="display-5 fw-bold text-success">{{ $totalDestinations }}</div>
-                    <div class="fw-semibold text-dark mb-3">Destinasi Terdata di Jember</div>
-                    <a href="{{ route('destinations.index') }}" class="btn btn-nuscape w-100">Mulai Eksplorasi</a>
-                </div>
-            </div>
-        </div>
-    </section>
-</div>
+        @endforeach
+    </div>
+</section>
 @endsection

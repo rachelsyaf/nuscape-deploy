@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
     {
         // 1. Akun Admin Khusus
         $admin = User::updateOrCreate(
-            ['email' => 'admin@nuscape.id'],
+            ['email' => 'nuscapeid@gmail.com'],
             [
                 'name' => 'Administrator NUSCAPE',
                 'role' => 'admin',
@@ -208,26 +208,26 @@ class DatabaseSeeder extends Seeder
         }
     }
 
-    private function generateDestinationSvg(string $title, string $subtitle, string $c1, string $c2): string
-    {
-        $safeTitle = htmlspecialchars($title, ENT_XML1);
-        $safeSubtitle = htmlspecialchars($subtitle, ENT_XML1);
+//     private function generateDestinationSvg(string $title, string $subtitle, string $c1, string $c2): string
+//     {
+//         $safeTitle = htmlspecialchars($title, ENT_XML1);
+//         $safeSubtitle = htmlspecialchars($subtitle, ENT_XML1);
 
-        return <<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">
-  <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="{$c1}"/>
-      <stop offset="100%" stop-color="{$c2}"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="750" fill="url(#bg)"/>
-  <circle cx="980" cy="170" r="140" fill="#FAF7F2" fill-opacity="0.08"/>
-  <path d="M0 560 Q 300 430, 620 530 T 1200 470 L 1200 750 L 0 750 Z" fill="#FAF7F2" fill-opacity="0.12"/>
-  <path d="M0 620 Q 400 520, 820 610 T 1200 560 L 1200 750 L 0 750 Z" fill="#000000" fill-opacity="0.18"/>
-  <text x="80" y="615" font-family="Georgia, serif" font-size="46" font-weight="bold" fill="#FAF7F2">{$safeTitle}</text>
-  <text x="80" y="665" font-family="Arial, sans-serif" font-size="24" fill="#E9ECEF" letter-spacing="1">{$safeSubtitle} • Kabupaten Jember</text>
-</svg>
-SVG;
-    }
+//         return <<<SVG
+// <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">
+//   <defs>
+//     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+//       <stop offset="0%" stop-color="{$c1}"/>
+//       <stop offset="100%" stop-color="{$c2}"/>
+//     </linearGradient>
+//   </defs>
+//   <rect width="1200" height="750" fill="url(#bg)"/>
+//   <circle cx="980" cy="170" r="140" fill="#FAF7F2" fill-opacity="0.08"/>
+//   <path d="M0 560 Q 300 430, 620 530 T 1200 470 L 1200 750 L 0 750 Z" fill="#FAF7F2" fill-opacity="0.12"/>
+//   <path d="M0 620 Q 400 520, 820 610 T 1200 560 L 1200 750 L 0 750 Z" fill="#000000" fill-opacity="0.18"/>
+//   <text x="80" y="615" font-family="Georgia, serif" font-size="46" font-weight="bold" fill="#FAF7F2">{$safeTitle}</text>
+//   <text x="80" y="665" font-family="Arial, sans-serif" font-size="24" fill="#E9ECEF" letter-spacing="1">{$safeSubtitle} • Kabupaten Jember</text>
+// </svg>
+// SVG;
+//     }
 }

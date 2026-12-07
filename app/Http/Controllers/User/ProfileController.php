@@ -21,13 +21,13 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
             'name.required' => 'Nama lengkap tidak boleh kosong.',
             'name.max' => 'Nama maksimal 100 karakter.',
             'avatar.image' => 'File harus berupa gambar.',
             'avatar.mimes' => 'Format foto profil harus JPG, JPEG, PNG, atau WEBP.',
-            'avatar.max' => 'Ukuran foto profil maksimal 2 MB.',
+            'avatar.max' => 'Ukuran foto profil maksimal 5 MB.',
         ]);
 
         $data = ['name' => $validated['name']];

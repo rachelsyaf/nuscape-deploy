@@ -13,11 +13,23 @@
                 @method('PUT')
 
                 <div class="d-flex align-items-center gap-3 mb-4">
-                    <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="rounded-circle border" width="76" height="76" style="object-fit: cover;">
-                    <div>
-                        <label class="form-label small fw-semibold mb-1">Perbarui Foto Profil (Opsional)</label>
-                        <input type="file" name="avatar" class="form-control form-control-sm @error('avatar') is-invalid @enderror" accept=".jpg,.jpeg,.png,.webp">
-                        @error('avatar') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <img id="avatarPreview"
+                         src="{{ $user->avatar_url }}"
+                         alt="{{ $user->name }}"
+                         class="rounded-circle border flex-shrink-0"
+                         width="76" height="76"
+                         style="object-fit: cover;">
+                    <div class="w-100">
+                        <label for="avatarInput" class="form-label small fw-semibold mb-1">Perbarui Foto Profil (Opsional)</label>
+                        <input type="file"
+                               id="avatarInput"
+                               name="avatar"
+                               class="form-control form-control-sm @error('avatar') is-invalid @enderror"
+                               accept=".jpg,.jpeg,.png,.webp"
+                               onchange="previewAvatar(event)">
+                        <small class="text-muted d-block mt-1">Format JPG, JPEG, PNG, atau WEBP (Maks. 5 MB).</small>
+                        <div id="avatarClientError" class="text-danger small mt-1 d-none"></div>
+                        @error('avatar') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                     </div>
                 </div>
 
@@ -50,4 +62,32 @@
         </div>
     </div>
 </div>
+
+<script>
+    function previewAvatar(event) {
+        const input = event.target;
+        const file = input.files[0];
+        const errorBox = document.getElementById('avatarClientError');
+        const preview = document.getElementById('avatarPreview');
+        const maxSize = 5 * 1024 * 1024; // 5 MB
+
+        errorBox.classList.add('d-none');
+        errorBox.textContent = '';
+
+        if (!file) return;
+
+        if (file.size > maxSize) {
+            errorBox.textContent = 'Ukuran foto terlalu besar. Maksimal 5 MB.';
+            errorBox.classList.remove('d-none');
+            input.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+</script>
 @endsection

@@ -1,131 +1,127 @@
 @extends('layouts.app')
 
-@section('title', $destination->name . ' — NUSCAPE')
+@section('title', ($destination->name ?? 'Detail Destinasi') . ' — NUSCAPE')
 
 @section('content')
-<div class="container py-4">
-    <nav aria-label="breadcrumb" class="mb-3">
-        <ol class="breadcrumb small">
-            <li class="breadcrumb-item"><a href="{{ route('home') }}" class="text-success text-decoration-none">Beranda</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('destinations.index') }}" class="text-success text-decoration-none">Katalog Wisata</a></li>
-            <li class="breadcrumb-item active">{{ $destination->name }}</li>
-        </ol>
-    </nav>
+@php
+    $raw = $destination->main_image ?? $destination->image ?? $destination->thumbnail ?? null;
+    $heroImg = ($raw && \Illuminate\Support\Str::startsWith($raw, 'http'))
+        ? $raw
+        : (($raw && file_exists(public_path('storage/' . $raw)))
+            ? asset('storage/' . $raw)
+            : 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=85');
+    $price = $destination->ticket_price ?? $destination->price ?? 0;
+    $lat = $destination->latitude ?? -8.4278;
+    $lng = $destination->longitude ?? 113.5553;
+    $mapsDestination = urlencode($destination->name . ', ' . ($destination->address ?? 'Kabupaten Jember'));
+@endphp
 
-    <div class="row g-4">
-        <!-- Kolom Utama: Foto, Deskripsi, Galeri, Peta -->
-        <div class="col-lg-8">
-            <div class="bg-white rounded-4 overflow-hidden shadow-sm border mb-4">
-                <img src="{{ $destination->main_image_url }}" alt="{{ $destination->name }}" class="w-100" style="max-height: 430px; object-fit: cover;">
-                <div class="p-4">
-                    <span class="badge-category mb-2 d-inline-block">{{ $destination->category->name }}</span>
-                    <h1 class="fw-bold mb-3">{{ $destination->name }}</h1>
-                    <p class="text-secondary mb-0" style="white-space: pre-line;">{{ $destination->description }}</p>
-                </div>
-            </div>
-
-            <!-- Galeri Foto -->
-            <div class="bg-white rounded-4 p-4 shadow-sm border mb-4">
-                <h4 class="fw-bold mb-3"><i class="bi bi-images text-success me-2"></i>Galeri Foto</h4>
-                @if($destination->galleries->isEmpty())
-                    <p class="text-muted small mb-0">Belum ada foto tambahan pada galeri destinasi ini.</p>
-                @else
-                    <div class="row g-3">
-                        @foreach($destination->galleries as $photo)
-                            <div class="col-md-6">
-                                <div class="border rounded-3 overflow-hidden h-100">
-                                    <img src="{{ $photo->image_url }}" alt="{{ $photo->caption ?? $destination->name }}" class="w-100" style="height: 200px; object-fit: cover;">
-                                    @if($photo->caption)
-                                        <div class="p-2 small text-muted bg-light">{{ $photo->caption }}</div>
-                                    @endif
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-            </div>
-
-            <!-- Peta Interaktif Leaflet & OpenStreetMap -->
-            <div class="bg-white rounded-4 p-4 shadow-sm border">
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
-                    <div>
-                        <h4 class="fw-bold mb-0"><i class="bi bi-map text-success me-2"></i>Peta Interaktif Lokasi</h4>
-                        <small class="text-muted">Koordinat: <strong>{{ $destination->latitude }}, {{ $destination->longitude }}</strong></small>
-                    </div>
-                    <a href="{{ $destination->google_maps_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-nuscape">
-                        <i class="bi bi-sign-turn-right-fill me-1"></i> Petunjuk Arah ke Google Maps
-                    </a>
-                </div>
-                <div id="destination-map"></div>
-            </div>
+<section class="position-relative text-white py-5"
+         style="min-height: 400px; background: linear-gradient(180deg, rgba(19,60,41,0.45) 0%, rgba(19,60,41,0.92) 100%), url('{{ $heroImg }}') center/cover no-repeat; display: flex; align-items: flex-end;">
+    <div class="container py-3">
+        <a href="{{ route('destinations.index') }}" class="btn btn-outline-blush btn-sm rounded-pill px-3 mb-3">
+            <i class="bi bi-arrow-left me-1"></i> Kembali ke Katalog
+        </a>
+        <div class="mb-2">
+            <span class="badge rounded-pill px-3 py-2" style="background: #fce7f3; color: #e05279; font-weight: 600;">
+                {{ $destination->category->name ?? 'Wisata Jember' }}
+            </span>
         </div>
+        <h1 class="display-4 fw-bold mb-2" style="font-family: var(--font-serif);">
+            {{ $destination->name }}
+        </h1>
+        <p class="mb-0" style="color: #fbcfe8;">
+            <i class="bi bi-geo-alt-fill me-1"></i> {{ $destination->address ?? 'Kabupaten Jember, Jawa Timur' }}
+        </p>
+    </div>
+</section>
 
-        <!-- Kolom Informasi Praktis & Fasilitas -->
-        <div class="col-lg-4">
-            <div class="bg-white rounded-4 p-4 shadow-sm border mb-4">
-                <h5 class="fw-bold mb-3">Informasi Wisata</h5>
-                <ul class="list-unstyled d-grid gap-3 mb-4">
-                    <li class="d-flex gap-3">
-                        <i class="bi bi-ticket-perforated fs-5 text-success"></i>
-                        <div>
-                            <small class="text-muted d-block">Harga Tiket Masuk</small>
-                            <span class="fw-bold fs-5 text-success">{{ $destination->formatted_price }}</span>
-                        </div>
-                    </li>
-                    <li class="d-flex gap-3">
-                        <i class="bi bi-clock fs-5 text-success"></i>
-                        <div>
-                            <small class="text-muted d-block">Jam Operasional</small>
-                            <span class="fw-semibold">{{ $destination->opening_hours }}</span>
-                        </div>
-                    </li>
-                    <li class="d-flex gap-3">
-                        <i class="bi bi-geo-alt fs-5 text-success"></i>
-                        <div>
-                            <small class="text-muted d-block">Alamat Lengkap</small>
-                            <span class="fw-medium">{{ $destination->address }}</span>
-                        </div>
-                    </li>
-                    <li class="d-flex gap-3">
-                        <i class="bi bi-pin-map fs-5 text-success"></i>
-                        <div>
-                            <small class="text-muted d-block">Titik Koordinat</small>
-                            <code>{{ $destination->latitude }}, {{ $destination->longitude }}</code>
-                        </div>
-                    </li>
-                </ul>
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card bg-white p-4 p-md-5 mb-4">
+                <span class="badge badge-pink-soft rounded-pill px-3 py-1 mb-2" style="width: fit-content;">TENTANG DESTINASI</span>
+                <h2 class="h3 fw-bold text-nuscape mb-3">Deskripsi & Daya Tarik</h2>
+                <p class="text-secondary lh-lg mb-4" style="white-space: pre-line;">
+                    {{ $destination->description }}
+                </p>
 
-                <a href="{{ $destination->google_maps_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-nuscape w-100 mb-2">
-                    <i class="bi bi-geo-alt-fill me-1"></i> Buka di Google Maps
-                </a>
-
-                @auth
-                    @if(!Auth::user()->isAdmin())
-                        <a href="{{ route('user.reports.create', ['destination_id' => $destination->id]) }}" class="btn btn-outline-nuscape w-100">
-                            <i class="bi bi-flag me-1"></i> Laporkan Koreksi Informasi
-                        </a>
-                    @endif
-                @else
-                    <a href="{{ route('login') }}" class="btn btn-outline-nuscape w-100">
-                        <i class="bi bi-google me-1"></i> Login untuk Lapor Koreksi
-                    </a>
-                @endauth
-            </div>
-
-            <!-- Daftar Fasilitas -->
-            <div class="bg-white rounded-4 p-4 shadow-sm border">
-                <h5 class="fw-bold mb-3">Fasilitas Tersedia</h5>
-                @if($destination->facilities->isEmpty())
-                    <p class="text-muted small mb-0">Belum ada data fasilitas tercatat.</p>
-                @else
+                @if(isset($destination->facilities) && $destination->facilities->isNotEmpty())
+                    <hr style="border-color: rgba(224, 82, 121, 0.16);">
+                    <h3 class="h4 fw-bold text-nuscape mb-3">Fasilitas Tersedia</h3>
                     <div class="d-flex flex-wrap gap-2">
                         @foreach($destination->facilities as $facility)
-                            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-normal">
-                                <i class="bi bi-check-circle-fill text-success me-1"></i>{{ $facility->name }}
+                            <span class="badge badge-green-soft rounded-pill px-3 py-2 fs-6 fw-normal">
+                                <i class="bi bi-check-circle-fill text-pink-rose me-1"></i> {{ $facility->name }}
                             </span>
                         @endforeach
                     </div>
                 @endif
+            </div>
+
+            @if(isset($destination->galleries) && $destination->galleries->isNotEmpty())
+                <div class="card bg-white p-4 mb-4">
+                    <h3 class="h4 fw-bold text-nuscape mb-3">Galeri Foto</h3>
+                    <div class="row g-3">
+                        @foreach($destination->galleries as $gallery)
+                            @php
+                                $gPath = $gallery->image_path ?? $gallery->image ?? '';
+                                $gUrl = \Illuminate\Support\Str::startsWith($gPath, 'http') ? $gPath : asset('storage/' . $gPath);
+                            @endphp
+                            <div class="col-6 col-md-4">
+                                <img src="{{ $gUrl }}" alt="{{ $gallery->caption ?? $destination->name }}"
+                                     class="w-100 rounded-4 object-fit-cover" style="height: 170px;">
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            <div class="card bg-white p-4">
+                <h3 class="h4 fw-bold text-nuscape mb-3">Peta Lokasi</h3>
+                <div id="detail-map"></div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card bg-white p-4 sticky-top" style="top: 90px;">
+                <span class="badge badge-pink-soft rounded-pill px-3 py-1 mb-2" style="width: fit-content;">INFORMASI KUNJUNGAN</span>
+                <h3 class="h4 fw-bold text-nuscape mb-4">Detail Tiket & Jam Buka</h3>
+
+                <div class="p-3 rounded-4 mb-3" style="background: #fdf2f6; border: 1px solid rgba(224, 82, 121, 0.18);">
+                    <div class="small text-muted">Harga Tiket Masuk</div>
+                    <div class="fs-4 fw-bold text-pink-rose">
+                        {{ $price > 0 ? 'Rp ' . number_format($price, 0, ',', '.') : 'Gratis' }}
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-4 mb-4" style="background: #e8f3ed;">
+                    <div class="small text-muted">Jam Operasional</div>
+                    <div class="fw-bold text-nuscape">
+                        <i class="bi bi-clock me-1"></i>
+                        {{ $destination->opening_hours ?? $destination->open_hours ?? '07.00 - 17.00 WIB' }}
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a href="https://www.google.com/maps/dir/?api=1&destination={{ $mapsDestination }}"
+                       target="_blank" rel="noopener noreferrer" class="btn btn-nuscape py-2 rounded-pill">
+                        <i class="bi bi-cursor-fill me-1"></i> Petunjuk Arah
+                    </a>
+
+                    @auth
+                        <a href="{{ route('user.reports.create', ['destination_id' => $destination->id]) }}"
+                           class="btn btn-outline-blush text-pink-rose py-2 rounded-pill"
+                           style="border-color: #f9a8d4; color: #e05279 !important;">
+                            <i class="bi bi-flag me-1"></i> Laporkan Pembaruan Info
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}"
+                           class="btn btn-outline-secondary py-2 rounded-pill small">
+                            Masuk untuk Melaporkan Koreksi Info
+                        </a>
+                    @endauth
+                </div>
             </div>
         </div>
     </div>
@@ -135,19 +131,16 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const lat = {{ (float) $destination->latitude }};
-        const lng = {{ (float) $destination->longitude }};
-
-        const map = L.map('destination-map').setView([lat, lng], 14);
+        const lat = {{ $lat }};
+        const lng = {{ $lng }};
+        const map = L.map('detail-map').setView([lat, lng], 14);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
             attribution: '&copy; OpenStreetMap contributors'
         }).addTo(map);
 
-        L.marker([lat, lng])
-            .addTo(map)
-            .bindPopup(`<strong>{{ addslashes($destination->name) }}</strong><br><small>{{ addslashes($destination->address) }}</small>`)
+        L.marker([lat, lng]).addTo(map)
+            .bindPopup(@json($destination->name))
             .openPopup();
     });
 </script>

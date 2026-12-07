@@ -70,11 +70,28 @@
             </div>
 
             <div class="col-12">
-                <label class="form-label fw-semibold">Ganti Foto Utama (Opsional)</label>
+                <label class="form-label fw-semibold">
+                    Ganti Foto Utama (Opsional)
+                    <span id="previewBadge" class="badge bg-success-subtle text-success border border-success-subtle ms-2 d-none">
+                        Pratinjau Foto Baru
+                    </span>
+                </label>
                 <div class="mb-2">
-                    <img src="{{ $destination->main_image_url }}" alt="{{ $destination->name }}" class="rounded-3 border" height="100">
+                    <img id="mainImagePreview"
+                         src="{{ $destination->main_image_url }}"
+                         alt="{{ $destination->name }}"
+                         class="rounded-3 border object-fit-cover"
+                         style="height: 130px; min-width: 180px; max-width: 100%;">
                 </div>
-                <input type="file" name="main_image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+                <input type="file"
+                       id="mainImageInput"
+                       name="main_image"
+                       class="form-control @error('main_image') is-invalid @enderror"
+                       accept=".jpg,.jpeg,.png,.webp">
+                @error('main_image')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+                <div class="form-text">Format: JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.</div>
             </div>
         </div>
 
@@ -89,6 +106,7 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        // Peta pemilihan koordinat
         const latInput = document.getElementById('latInput');
         const lngInput = document.getElementById('lngInput');
         const initLat = parseFloat(latInput.value);
@@ -108,6 +126,27 @@
             lngInput.value = lng;
             marker.setLatLng([lat, lng]);
         });
+
+        // Live preview foto utama saat Choose File
+        const mainImageInput = document.getElementById('mainImageInput');
+        const mainImagePreview = document.getElementById('mainImagePreview');
+        const previewBadge = document.getElementById('previewBadge');
+
+        if (mainImageInput && mainImagePreview) {
+            mainImageInput.addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        mainImagePreview.src = ev.target.result;
+                        if (previewBadge) {
+                            previewBadge.classList.remove('d-none');
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
     });
 </script>
 @endpush
