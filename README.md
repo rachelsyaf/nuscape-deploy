@@ -1,58 +1,74 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# NUSCAPE — Sistem Informasi Eksplorasi Destinasi Wisata Kabupaten Jember Berbasis Web dengan Galeri dan Peta Interaktif
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**NUSCAPE** adalah aplikasi web berbasis Laravel yang dirancang untuk memudahkan wisatawan dalam menjelahi destinasi wisata alam, bahari, pegunungan, dan edukasi di Kabupaten Jember. Selain menyajikan katalog informasi wisata lengkap dengan peta interaktif, platform ini juga menyediakan fitur pelaporan pembaruan informasi oleh wisatawan yang dapat diverifikasi langsung oleh pengelola (Admin).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 👥 Anggota Kelompok 5
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| No | Nama Lengkap | NIM | Peran / Kontribusi |
+| :-: | :--- | :--- | :--- |
+| 1 | Rona Salsabila Gita Pasya | 252410102056 | Backend & Database |
+| 2 | Aqila Febryn Dwi Putri Widyana | 252410102023 | Frontend & UI/UX |
+| 3 | Rachel Syafira | 252410102028 | Autentikasi, Fitur Laporan & Pengujian |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## ✨ Fitur Utama
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 1. Halaman Publik (Pengunjung)
+* **Beranda & Pencarian Cepat:** Pencarian destinasi berdasarkan kata kunci dan kategori wisata pilihan.
+* **Katalog Destinasi Wisata:** Penyaringan destinasi berdasarkan nama atau kecamatan, kategori wisata, dan rentang harga tiket masuk.
+* **Detail Destinasi Lengkap:** Menampilkan deskripsi daya tarik, jam operasional, harga tiket, daftar fasilitas, galeri foto dengan pratinjau layar penuh, serta peta lokasi interaktif yang terhubung dengan petunjuk arah Google Maps.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 2. Member Area (Wisatawan)
+* **Mencakup Seluruh Fitur Pengunjung:** Memiliki akses penuh ke jelajah beranda, pencarian cepat, filter katalog destinasi, detail wisata, galeri foto, dan peta lokasi.
+* **Autentikasi Multi-Metode:** Registrasi, login email dan kata sandi, opsi *Ingat Saya*, reset kata sandi, serta login cepat menggunakan akun Google (OAuth).
+* **Dashboard Ringkasan:** Memantau total laporan yang dikirim, jumlah laporan menunggu tinjauan, dan laporan yang telah ditindaklanjuti.
+* **Pelaporan Pembaruan Info:** Wisatawan dapat mengirimkan laporan koreksi data destinasi (seperti perubahan harga tiket, jam buka, atau titik lokasi) serta memantau status verifikasi (`Menunggu`, `Diproses`, `Diterima`, `Ditolak`) beserta catatan balasan dari Admin.
+* **Manajemen Profil:** Pembaruan biodata dan foto profil pengguna.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### 3. Admin Console (Pengelola)
+* **Dashboard Monitoring:** Ringkasan statistik data pariwisata dan daftar laporan terbaru dari pengguna.
+* **Manajemen Data Master (CRUD):** Pengelolaan penuh untuk data Destinasi Wisata, Kategori, dan Fasilitas.
+* **Manajemen Galeri Foto:** Mendukung unggah banyak foto sekaligus (*multi-upload*), pemberian keterangan (*caption*) pada masing-masing foto, dan hapus massal (*bulk delete*).
+* **Verifikasi Laporan Pengguna:** Tindak lanjut laporan masuk dengan status berkode warna dan catatan verifikasi yang otomatis terkunci setelah berstatus final (`Diterima` / `Ditolak`).
+* **Keamanan & Responsivitas:** Pembatasan hak akses berbasis peran (*Role-Based Access Control*), pengaturan batas waktu sesi otomatis (*auto-logout* setelah 120 menit tanpa aktivitas), serta antarmuka responsif untuk perangkat desktop maupun mobile.
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## 🛠️ Teknologi yang Digunakan
+
+* **Backend:** PHP 8.5, Laravel Framework
+* **Frontend:** Blade Templating, Bootstrap 5.3, Bootstrap Icons, Leaflet.js
+* **Database:** MySQL/phpMyAdmin
+* **Autentikasi:** Laravel Authentication & Laravel Socialite (Google OAuth)
+
+---
+
+## 🚀 Panduan Instalasi, Menjalankan & Akun Pengujian
 
 ```bash
-composer require laravel/boost --dev
+# 1. Masuk ke direktori proyek
+cd nuscape
 
-php artisan boost:install
+# 2. Instal dependensi PHP
+composer install
+
+# 3. Salin konfigurasi environment & buat application key
+cp .env.example .env
+php artisan key:generate
+
+# 4. Jalankan migrasi database, seeder, & tautkan storage gambar
+php artisan migrate --seed
+php artisan storage:link
+
+# 5. Jalankan server lokal (akses di [http://127.0.0.1:8000](http://127.0.0.1:8000))
+php artisan serve
+
+# ==========================================================
+# AKUN PENGUJIAN (DEMO)
+# Admin     : nuscapeid@gmail.com      | Kata Sandi: adminuscape
+# Wisatawan : mandragorawr@gmail.com | Kata Sandi: manda12345
+# ==========================================================
 ```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
