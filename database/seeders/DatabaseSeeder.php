@@ -72,6 +72,7 @@ class DatabaseSeeder extends Seeder
         $destinationsData = [
             [
                 'name' => 'Pantai Tanjung Papuma',
+                'image' => 'destinations/jz4cfuVe3VD4TWwrsYnSccNRBoW9WvBfAd35kDYb.jpg',
                 'category' => 'Wisata Bahari & Pantai',
                 'description' => 'Pantai Tanjung Papuma (Pasir Putih Malikan) merupakan ikon wisata bahari unggulan Kabupaten Jember. Dikelilingi hutan lindung dan gugusan batu karang eksotis seperti Siti Hinggil, pantai ini menawarkan panorama matahari terbit dan terbenam dengan hamparan pasir putih bersih.',
                 'address' => 'Desa Lojejer, Kecamatan Wuluhan, Kabupaten Jember, Jawa Timur 68162',
@@ -83,6 +84,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Pantai Payangan & Bukit Samboja',
+                'image' => 'destinations/UNk14ryyRCCqPZeQXh0cgFPjjgT5Fc9leb6YKD4y.jpg',
                 'category' => 'Wisata Bahari & Pantai',
                 'description' => 'Pantai Payangan terkenal dengan deretan perahu nelayan tradisional yang bersandar di teluk alami serta Bukit Samboja yang menawarkan pemandangan garis pantai selatan Jember dari ketinggian 360 derajat.',
                 'address' => 'Dusun Payangan, Desa Sumberejo, Kecamatan Ambulu, Kabupaten Jember, Jawa Timur 68172',
@@ -94,6 +96,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Puncak Rembangan',
+                'image' => 'destinations/gvnwzknNvFSue1f0odts8a6QFuaoUN6aPWVvYeh1.webp',
                 'category' => 'Wisata Alam & Pegunungan',
                 'description' => 'Terletak di lereng Pegunungan Argopuro pada ketinggian sekitar 650 mdpl, Puncak Rembangan menyajikan udara sejuk, hamparan perkebunan kopi dan buah naga, serta panorama gemerlap lampu Kota Jember pada malam hari.',
                 'address' => 'Desa Kemuning Lor, Kecamatan Arjasa, Kabupaten Jember, Jawa Timur 68191',
@@ -105,6 +108,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Air Terjun Tancak',
+                'image' => 'destinations/rNTcU8SX3VnIsIszhMzZNjrdMcNCxvfZzfRCCp0V.jpg',
                 'category' => 'Wisata Alam & Pegunungan',
                 'description' => 'Air Terjun Tancak adalah air terjun tertinggi di Kabupaten Jember dengan ketinggian sekitar 82 meter. Perjalanan menuju lokasi melewati perkebunan kopi rakyat dan jalur trekking hutan hujan tropis lereng Gunung Argopuro.',
                 'address' => 'Area Pegunungan Argopuro, Desa Suci, Kecamatan Panti, Kabupaten Jember, Jawa Timur 68153',
@@ -116,6 +120,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Taman Botani Sukorambi',
+                'image' => 'destinations/CGGya0qIIPNBCJ6dC821mgZqcPZKZOVS5uLSO7po.jpg',
                 'category' => 'Agrowisata & Edukasi',
                 'description' => 'Wisata edukasi alam seluas 8 hektare yang memadukan koleksi ratusan spesies flora, taman herbal, wahana rekreasi keluarga, dan pemandangan perbukitan hijau yang asri tidak jauh dari pusat Kota Jember.',
                 'address' => 'Jl. Mujahir, Krajan, Kecamatan Sukorambi, Kabupaten Jember, Jawa Timur 68151',
@@ -127,6 +132,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Agrowisata Puslitkoka Jember',
+                'image' => 'destinations/x4c6FtPVArkvVXzDHY0P4OEuMMP3D5Wudmu22DHt.jpg',
                 'category' => 'Agrowisata & Edukasi',
                 'description' => 'Pusat Penelitian Kopi dan Kakao Indonesia (Puslitkoka) menghadirkan wisata edukasi proses pengolahan kopi dan cokelat dari kebun hingga penyajian, dilengkapi tur kereta kayu keliling kebun riset.',
                 'address' => 'Jl. PB Sudirman No. 90, Desa Nogosari, Kecamatan Rambipuji, Kabupaten Jember, Jawa Timur 68152',
@@ -138,6 +144,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'name' => 'Museum Huruf Jember',
+                'image' => 'destinations/BKNICCseQR2ImKPgpD56ICek1In7SpvfCx4XphuB.jpg',
                 'category' => 'Wisata Budaya & Sejarah',
                 'description' => 'Satu-satunya museum di Indonesia yang secara khusus mendokumentasikan sejarah perkembangan aksara dunia dan aksara nusantara mulai dari piktogram, aksara Jawa, Lontara, hingga tipografi modern.',
                 'address' => 'Jl. Bengawan Solo No. 27, Tegal Boto Lor, Kecamatan Sumbersari, Kabupaten Jember, Jawa Timur 68121',
@@ -162,7 +169,7 @@ class DatabaseSeeder extends Seeder
                 'opening_hours' => $item['opening_hours'],
                 'latitude' => $item['latitude'],
                 'longitude' => $item['longitude'],
-                'main_image' => null,
+                'main_image' => $item['image'],
             ]);
 
             $facilityIds = collect($item['facilities'])
@@ -172,7 +179,7 @@ class DatabaseSeeder extends Seeder
 
             Gallery::create([
                 'destination_id' => $destination->id,
-                'image' => 'default-wisata.jpg',
+                'image' => $item['image'],
                 'caption' => 'Suasana kawasan ' . $item['name'] . ', Kabupaten Jember',
             ]);
 
