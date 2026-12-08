@@ -69,6 +69,6 @@ php artisan serve
 # ==========================================================
 # AKUN PENGUJIAN (DEMO)
 # Admin     : nuscapeid@gmail.com      | Kata Sandi: adminuscape
-# Wisatawan : mandragorawr@gmail.com | Kata Sandi: manda12345
+# Wisatawan : mandragorawr06@gmail.com | Kata Sandi: manda12345
 # ==========================================================
 ```
