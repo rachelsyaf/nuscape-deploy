@@ -54,7 +54,7 @@ class DestinationController extends Controller
             }
         }
 
-        $destinations = $query->latest()->paginate(9)->withQueryString();
+        $destinations = $query->latest()->paginate(6)->withQueryString();
         $categories = Category::all();
 
         return view('destinations.index', compact('destinations', 'categories'));

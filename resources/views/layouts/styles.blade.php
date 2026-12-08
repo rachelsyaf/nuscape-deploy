@@ -13,6 +13,11 @@
         --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
+    html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
     body {
         font-family: var(--font-sans);
         background-color: var(--canvas-bg);
@@ -400,6 +405,7 @@
 
     .pagination {
         gap: 0.35rem;
+        margin-bottom: 0;
     }
 
     .page-link {
@@ -419,6 +425,29 @@
         background-color: var(--pink-rose) !important;
         border-color: var(--pink-rose) !important;
         color: #ffffff !important;
+    }
+
+    .nuscape-pagination nav .d-sm-none {
+        display: none !important;
+    }
+
+    .nuscape-pagination nav .d-none.d-sm-flex {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.65rem;
+        width: 100%;
+    }
+
+    .nuscape-pagination p {
+        margin-bottom: 0;
+    }
+
+    @media (min-width: 576px) {
+        .nuscape-pagination nav .d-none.d-sm-flex {
+            flex-direction: row;
+            justify-content: space-between !important;
+        }
     }
 
     .user-sidebar-link {

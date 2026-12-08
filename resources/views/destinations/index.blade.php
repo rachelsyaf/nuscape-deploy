@@ -151,7 +151,7 @@
         @endforelse
     </div>
 
-    <div class="d-flex justify-content-center mt-5">
+    <div class="mt-5 nuscape-pagination">
         {{ $destinations->links() }}
     </div>
 </div>
