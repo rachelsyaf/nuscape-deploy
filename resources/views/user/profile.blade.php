@@ -40,9 +40,9 @@
                 </div>
 
                 <div class="mb-4">
-                    <label class="form-label fw-semibold">Alamat Email Google</label>
+                    <label class="form-label fw-semibold">Alamat Email Akun</label>
                     <input type="email" class="form-control bg-light" value="{{ $user->email }}" readonly>
-                    <small class="text-muted">Email terhubung dengan akun Google OAuth dan tidak dapat diubah.</small>
+                    <small class="text-muted">Alamat email terdaftar pada sistem dan tidak dapat diubah.</small>
                 </div>
 
                 <div class="d-flex justify-content-between">
@@ -55,8 +55,53 @@
             <hr class="my-4">
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="btn btn-outline-danger btn-sm">
+                <button type="submit" class="btn btn-outline-secondary btn-sm">
                     <i class="bi bi-box-arrow-right me-1"></i> Keluar dari Akun
+                </button>
+            </form>
+        </div>
+
+        <div id="hapus-akun" class="bg-white p-4 rounded-4 border border-danger-subtle shadow-sm mt-4">
+            <h6 class="fw-bold text-danger mb-1">
+                <i class="bi bi-exclamation-octagon me-1"></i> Hapus Akun Permanen
+            </h6>
+            <p class="small text-muted mb-3">
+                Menghapus akun akan menghapus seluruh data profil, foto, dan riwayat laporan Anda secara permanen dari sistem NUSCAPE.
+            </p>
+
+            <div id="deletePasswordError" class="alert alert-danger py-2 px-3 small mb-3 {{ $errors->has('password') ? '' : 'd-none' }}">
+                {{ $errors->first('password') }}
+            </div>
+
+            <form id="deleteAccountForm" action="{{ route('user.profile.destroy') }}#hapus-akun" method="POST">
+                @csrf
+                @method('DELETE')
+
+                @if(!is_null($user->password))
+                    <div class="mb-3" style="max-width: 340px;">
+                        <label for="deleteAccountPassword" class="form-label small fw-semibold">Konfirmasi Kata Sandi</label>
+                        <div class="input-group input-group-sm">
+                            <input type="password"
+                                   id="deleteAccountPassword"
+                                   name="password"
+                                   class="form-control @error('password') is-invalid @enderror"
+                                   placeholder="Masukkan kata sandi Anda"
+                                   required>
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    id="toggleDeletePassword"
+                                    tabindex="-1">
+                                <i class="bi bi-eye" id="toggleDeletePasswordIcon"></i>
+                            </button>
+                            @error('password')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+                @endif
+
+                <button type="submit" id="deleteAccountBtn" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash3 me-1"></i> Hapus Akun Saya
                 </button>
             </form>
         </div>
@@ -69,7 +114,7 @@
         const file = input.files[0];
         const errorBox = document.getElementById('avatarClientError');
         const preview = document.getElementById('avatarPreview');
-        const maxSize = 5 * 1024 * 1024; // 5 MB
+        const maxSize = 5 * 1024 * 1024;
 
         errorBox.classList.add('d-none');
         errorBox.textContent = '';
@@ -88,6 +133,82 @@
             preview.src = e.target.result;
         };
         reader.readAsDataURL(file);
+    }
+
+    const togglePasswordBtn = document.getElementById('toggleDeletePassword');
+    if (togglePasswordBtn) {
+        togglePasswordBtn.addEventListener('click', function() {
+            const passwordInput = document.getElementById('deleteAccountPassword');
+            const icon = document.getElementById('toggleDeletePasswordIcon');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        });
+    }
+
+    const deleteForm = document.getElementById('deleteAccountForm');
+    if (deleteForm) {
+        deleteForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const passwordInput = document.getElementById('deleteAccountPassword');
+            const errorAlert = document.getElementById('deletePasswordError');
+            const submitBtn = document.getElementById('deleteAccountBtn');
+
+            if (errorAlert) {
+                errorAlert.classList.add('d-none');
+                errorAlert.textContent = '';
+            }
+            if (passwordInput) {
+                passwordInput.classList.remove('is-invalid');
+            }
+
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch("{{ route('user.profile.check-password') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        password: passwordInput ? passwordInput.value : ''
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!result.valid) {
+                    if (passwordInput) {
+                        passwordInput.classList.add('is-invalid');
+                        passwordInput.focus();
+                    }
+                    if (errorAlert) {
+                        errorAlert.textContent = result.message || 'Kata sandi yang Anda masukkan tidak sesuai.';
+                        errorAlert.classList.remove('d-none');
+                    }
+                    submitBtn.disabled = false;
+                    return;
+                }
+
+                if (confirm('Apakah Anda yakin ingin menghapus akun ini secara permanen? Tindakan ini tidak dapat dibatalkan.')) {
+                    deleteForm.submit();
+                } else {
+                    submitBtn.disabled = false;
+                }
+            } catch (err) {
+                submitBtn.disabled = false;
+            }
+        });
     }
 </script>
 @endsection
