@@ -106,7 +106,7 @@
             </div>
 
             <small class="text-muted d-block mt-2">
-                Format yang didukung: JPG, JPEG, PNG, WEBP (maksimal 2 MB per foto). Setelah memilih foto, isi keterangan masing-masing foto pada kotak pratinjau di bawah.
+                Format yang didukung: JPG, JPEG, PNG, WEBP (maksimal 5 MB per foto). Setelah memilih foto, isi keterangan masing-masing foto pada kotak pratinjau di bawah.
             </small>
 
             <div id="gallery-preview-wrapper" class="mt-3 pt-3 border-top d-none">

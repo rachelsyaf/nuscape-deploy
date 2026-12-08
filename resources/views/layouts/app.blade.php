@@ -78,25 +78,32 @@
         </div>
     </nav>
 
+    @if(session('success') || session('error') || session('status'))
+        <div id="floatingAlertContainer" class="position-fixed top-0 end-0 p-3" style="z-index: 1080; margin-top: 76px; max-width: 420px; width: 100%; pointer-events: none;">
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-lg mb-2" role="alert" style="pointer-events: auto;">
+                    <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                </div>
+            @endif
+
+            @if(session('status'))
+                <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-lg mb-2" role="alert" style="pointer-events: auto;">
+                    <i class="bi bi-check-circle-fill me-2"></i>{{ session('status') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-lg mb-2" role="alert" style="pointer-events: auto;">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                </div>
+            @endif
+        </div>
+    @endif
+
     <main class="flex-grow-1">
-        @if(session('success'))
-            <div class="container {{ $isHome ? 'pt-5 mt-4' : 'mt-3' }}">
-                <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm" role="alert">
-                    {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="container {{ $isHome ? 'pt-5 mt-4' : 'mt-3' }}">
-                <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-sm" role="alert">
-                    {{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            </div>
-        @endif
-
         @yield('content')
     </main>
 
@@ -120,6 +127,16 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const alerts = document.querySelectorAll('#floatingAlertContainer .alert');
+            alerts.forEach(function (alertEl) {
+                setTimeout(function () {
+                    bootstrap.Alert.getOrCreateInstance(alertEl).close();
+                }, 4000);
+            });
+        });
+    </script>
     @if($isHome)
     <script>
         window.addEventListener('scroll', function () {

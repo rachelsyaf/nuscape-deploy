@@ -27,6 +27,10 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
+        $request->merge([
+            'email' => strtolower(trim((string) $request->email)),
+        ]);
+
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
@@ -35,14 +39,27 @@ class AuthController extends Controller
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        $remember = $request->boolean('remember');
+
+        if (!$remember) {
+            Cookie::queue(Cookie::forget('nuscape_remember_email'));
+        }
+
+        $existingUser = User::where('email', $credentials['email'])->first();
+        if ($existingUser && is_null($existingUser->password)) {
+            return back()->withErrors([
+                'email' => 'Akun ini terdaftar menggunakan Google. Silakan masuk lewat "Lanjutkan dengan Google" atau atur kata sandi melalui "Lupa kata sandi?".',
+            ])->withInput($request->only('email', 'remember'));
+        }
+
+        if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
             $user = Auth::user();
 
             $this->setAuthCookies($request, $user);
 
-            if ($request->boolean('remember')) {
-                Cookie::queue('nuscape_remember_email', $request->email, 43200);
+            if ($remember) {
+                Cookie::queue('nuscape_remember_email', $credentials['email'], 43200);
             } else {
                 Cookie::queue(Cookie::forget('nuscape_remember_email'));
             }
@@ -53,7 +70,7 @@ class AuthController extends Controller
 
         return back()->withErrors([
             'email' => 'Email atau kata sandi tidak sesuai.',
-        ])->onlyInput('email');
+        ])->withInput($request->only('email', 'remember'));
     }
 
     public function showRegister()
@@ -71,7 +88,7 @@ class AuthController extends Controller
 
         $user = User::create([
             'name' => $validated['name'],
-            'email' => $validated['email'],
+            'email' => strtolower(trim($validated['email'])),
             'password' => Hash::make($validated['password']),
         ]);
         $user->forceFill(['role' => 'user'])->save();
@@ -188,6 +205,7 @@ class AuthController extends Controller
 
         Cookie::queue(Cookie::forget('nuscape_user_name'));
         Cookie::queue(Cookie::forget('nuscape_last_active'));
+        Cookie::queue(Cookie::forget('nuscape_remember_email'));
 
         return redirect()->route('home')
             ->with('success', 'Anda telah berhasil keluar dari sistem.');

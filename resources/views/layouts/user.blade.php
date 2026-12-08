@@ -91,6 +91,15 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.alert.alert-dismissible').forEach(function (alertEl) {
+                setTimeout(function () {
+                    bootstrap.Alert.getOrCreateInstance(alertEl).close();
+                }, 4000);
+            });
+        });
+    </script>
     @stack('scripts')
 </body>
 </html>

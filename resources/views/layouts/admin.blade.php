@@ -174,6 +174,12 @@
                     wrapper.appendChild(table);
                 }
             });
+
+            document.querySelectorAll('.alert.alert-dismissible').forEach(function (alertEl) {
+                setTimeout(function () {
+                    bootstrap.Alert.getOrCreateInstance(alertEl).close();
+                }, 4000);
+            });
         });
     </script>
     @stack('scripts')

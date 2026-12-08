@@ -102,15 +102,16 @@ class DestinationController extends Controller
             'opening_hours' => ['required', 'string', 'max:100'],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'main_image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'main_image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'facilities' => ['nullable', 'array'],
             'facilities.*' => ['exists:facilities,id'],
         ], [
             'name.required' => 'Nama destinasi wajib diisi.',
             'category_id.required' => 'Kategori wisata wajib dipilih.',
             'main_image.required' => 'Foto utama destinasi wajib diunggah.',
+            'main_image.image' => 'File yang diunggah harus berupa gambar.',
             'main_image.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
-            'main_image.max' => 'Ukuran foto maksimal 2 MB.',
+            'main_image.max' => 'Ukuran foto maksimal 5 MB.',
         ]);
 
         $slug = $this->generateUniqueSlug($validated['name']);
@@ -161,9 +162,15 @@ class DestinationController extends Controller
             'opening_hours' => ['required', 'string', 'max:100'],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'main_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'main_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'facilities' => ['nullable', 'array'],
             'facilities.*' => ['exists:facilities,id'],
+        ], [
+            'name.required' => 'Nama destinasi wajib diisi.',
+            'category_id.required' => 'Kategori wisata wajib dipilih.',
+            'main_image.image' => 'File yang diunggah harus berupa gambar.',
+            'main_image.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
+            'main_image.max' => 'Ukuran foto maksimal 5 MB.',
         ]);
 
         $data = [

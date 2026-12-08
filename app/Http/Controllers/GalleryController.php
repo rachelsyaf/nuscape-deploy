@@ -41,7 +41,7 @@ class GalleryController extends Controller
         $validated = $request->validate([
             'destination_id' => ['required', 'exists:destinations,id'],
             'images' => ['required', 'array', 'min:1'],
-            'images.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'images.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'captions' => ['nullable', 'array'],
             'captions.*' => ['nullable', 'string', 'max:200'],
         ], [
@@ -49,7 +49,7 @@ class GalleryController extends Controller
             'images.required' => 'Silakan pilih minimal satu file foto.',
             'images.*.image' => 'Semua file yang diunggah harus berupa gambar.',
             'images.*.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
-            'images.*.max' => 'Ukuran setiap foto maksimal 2 MB.',
+            'images.*.max' => 'Ukuran setiap foto maksimal 5 MB.',
             'captions.*.max' => 'Keterangan setiap foto maksimal 200 karakter.',
         ]);
 

@@ -91,7 +91,7 @@
                 @error('main_image')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
-                <div class="form-text">Format: JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.</div>
+                <div class="form-text">Format: JPG, JPEG, PNG, atau WEBP. Maksimal 5 MB.</div>
             </div>
         </div>
 
