@@ -5,7 +5,7 @@
 @section('content')
 @php
     $heroImg = $destination->main_image
-        ? asset('storage/' . $destination->main_image)
+        ? route('destinations.photo', ['file' => basename($destination->main_image)])
         : asset('images/hero-bg.png');
     $lat = $destination->latitude ?? -8.4278;
     $lng = $destination->longitude ?? 113.5553;
@@ -81,7 +81,7 @@
                         @foreach($destination->galleries as $gallery)
                             @php
                                 $gallerySrc = ($gallery->image && !str_ends_with($gallery->image, '.svg') && $gallery->image !== 'default-wisata.jpg')
-                                    ? asset('storage/' . $gallery->image)
+                                    ? route('destinations.photo', ['file' => basename($gallery->image)])
                                     : asset('images/default-wisata.jpg');
                                 $hasCaption = filled($gallery->caption);
                             @endphp

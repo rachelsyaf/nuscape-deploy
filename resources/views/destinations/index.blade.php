@@ -79,7 +79,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="card card-destination bg-white h-100 d-flex flex-column">
                     <div class="position-relative overflow-hidden" style="height: 235px;">
-                        <img src="{{ $destination->main_image ? asset('storage/' . $destination->main_image) : asset('images/default-wisata.jpg') }}"
+                        <img src="{{ $destination->main_image ? route('destinations.photo', ['file' => basename($destination->main_image)]) : asset('images/default-wisata.jpg') }}"
                              onerror="this.onerror=null;this.src='{{ asset('images/default-wisata.jpg') }}';"
                              alt="{{ $destination->name }}"
                              class="w-100 h-100 object-fit-cover"
