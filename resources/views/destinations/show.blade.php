@@ -7,9 +7,8 @@
     $heroImg = $destination->main_image
         ? route('destinations.photo', ['file' => basename($destination->main_image)])
         : asset('images/hero-bg.png');
-    $lat = $destination->latitude ?? -8.4278;
-    $lng = $destination->longitude ?? 113.5553;
-    $mapsDestination = urlencode($destination->name . ', ' . ($destination->address ?? 'Kabupaten Jember'));
+    $lat = trim((string) ($destination->latitude ?? '-8.4278'));
+    $lng = trim((string) ($destination->longitude ?? '113.5553'));
 @endphp
 
 <style>
@@ -140,7 +139,7 @@
                 </div>
 
                 <div class="d-grid gap-2">
-                    <a href="https://www.google.com/maps/dir/?api=1&destination={{ $mapsDestination }}"
+                    <a href="https://www.google.com/maps/dir/?api=1&destination={{ $lat }},{{ $lng }}"
                        target="_blank" rel="noopener noreferrer" class="btn btn-nuscape py-2 rounded-pill">
                         <i class="bi bi-cursor-fill me-1"></i> Petunjuk Arah
                     </a>
@@ -209,17 +208,27 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const lat = {{ $lat }};
-        const lng = {{ $lng }};
-        const map = L.map('detail-map').setView([lat, lng], 14);
+        const lat = parseFloat("{{ $lat }}") || -8.4278;
+        const lng = parseFloat("{{ $lng }}") || 113.5553;
+        const map = L.map('detail-map').setView([lat, lng], 15);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; OpenStreetMap contributors'
         }).addTo(map);
 
-        L.marker([lat, lng]).addTo(map)
+        const pinIcon = L.divIcon({
+            className: 'custom-map-pin',
+            html: '<i class="bi bi-geo-alt-fill" style="font-size: 2.2rem; color: #e05279; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));"></i>',
+            iconSize: [34, 34],
+            iconAnchor: [17, 34],
+            popupAnchor: [0, -32]
+        });
+
+        L.marker([lat, lng], { icon: pinIcon }).addTo(map)
             .bindPopup(@json($destination->name))
             .openPopup();
+
+        setTimeout(() => map.invalidateSize(), 250);
 
         const galleryModal = document.getElementById('galleryModal');
         const triggers = Array.from(document.querySelectorAll('.gallery-item-trigger'));

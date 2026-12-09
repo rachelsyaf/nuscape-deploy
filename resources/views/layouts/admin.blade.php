@@ -32,6 +32,22 @@
             max-width: 100%;
             overflow-x: hidden;
         }
+        .admin-main .table thead th {
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        .admin-main .table tbody td {
+            vertical-align: middle;
+        }
+        .admin-main .table th:last-child,
+        .admin-main .table td:last-child {
+            white-space: nowrap !important;
+            width: 1%;
+        }
+        .admin-main .table td:last-child form {
+            display: inline-block;
+            margin: 0;
+        }
         @media (max-width: 991.98px) {
             .admin-sidebar.offcanvas-lg {
                 position: fixed !important;

@@ -62,6 +62,9 @@ class Destination extends Model
 
     public function getGoogleMapsUrlAttribute(): string
     {
-        return "https://www.google.com/maps/dir/?api=1&destination={$this->latitude},{$this->longitude}";
+        $lat = trim((string) $this->latitude);
+        $lng = trim((string) $this->longitude);
+
+        return "https://www.google.com/maps/dir/?api=1&destination={$lat},{$lng}";
     }
 }
